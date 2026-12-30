@@ -126,11 +126,13 @@ dialog form{display:grid;gap:14px}
   <div class="top">
     <h1>กระดาษคำตอบ TOEIC</h1>
     <div class="row"><button class="main" id="new">สร้างชุดใหม่</button><input id="find" class="grow" type="search" placeholder="ค้นหาชื่อชุด" aria-label="ค้นหาชื่อชุด" hidden style="max-width:320px"></div>
+    <div id="upd" class="note row" role="status" hidden></div>
     <p id="msg" class="small" role="status">กำลังเปิดชุดที่บันทึกไว้</p>
+    <p class="small" id="verline"><span id="ver"></span> <button class="quiet" id="check" hidden style="font-size:14px;text-decoration:underline">ตรวจหารุ่นใหม่</button></p>
   </div>
   <div id="shelf" class="shelf"></div>
   <button id="more" hidden style="margin-top:16px">แสดงเพิ่ม</button>
-  <div class="row" id="files" hidden style="margin-top:16px"><button id="export" hidden>สำรองทุกชุด</button><button id="import">นำเข้าไฟล์สำรอง</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง"><span id="fmsg" class="small" role="status"></span><span class="grow"></span><span id="ver" class="small"></span></div>
+  <div class="row" id="files" hidden style="margin-top:16px"><button id="export" hidden>สำรองทุกชุด</button><button id="import">นำเข้าไฟล์สำรอง</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง"><span id="fmsg" class="small" role="status"></span></div>
   <section class="try" id="try" hidden style="margin-top:16px">
     <h2>ลองฝนดูก่อน</h2>
     <p>ลากไปมาในวงจนทึบ แล้วสลับเป็นยางลบถูออก</p>
@@ -314,7 +316,7 @@ async function local(){
 /* ---------- state ---------- */
 const OWN=!window.claude; // opened outside Claude: this browser is the only copy
 let store=null,ready=false,cur=null,tab='sheet',tool='pencil',shown=40,filter='all';
-const VER=2; // shown on the first page so an update can be recognised
+const VER=3; // raise on every release; the first page announces the change
 /* m.sent: time the paper was handed in. Until then the key and every score stay hidden. */
 const hasKey=m=>/[A-D]/.test(m.key),sealed=m=>!m.sent;
 let seen=new Set(); // key entries typed during this visit to the key tab; everything else is masked
@@ -344,7 +346,7 @@ function drawHome(){
   if(ready)$('msg').textContent=all.length?(t&&!l.length?'ไม่พบชุดที่ชื่อตรงกับคำค้น':all.length+' ชุด'):'ยังไม่มีชุดกระดาษคำตอบ สร้างได้ไม่จำกัดจำนวนชุด';
   $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=m.sent?grade(m):{n:0};return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p>${!m.sent&&hasKey(m)?'<p class="small">เฉลยปิดอยู่</p>':''}<div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
   $('shelf').querySelectorAll('.card').forEach(e=>thumb(e.querySelector('canvas'),sets.get(e.dataset.id)));
-  $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('ver').textContent='รุ่น '+VER;$('export').hidden=!OWN||!all.length;
+  $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('export').hidden=!OWN||!all.length;
 }
 function ask(title,text,ok,val){
   $('dt').textContent=title;$('dp').textContent=text;$('dp').hidden=!text;$('dok').textContent=ok;
@@ -706,12 +708,25 @@ async function boot(state){
   else{clearTimeout(slow);$('msg').innerHTML='<span class="note">เปิดที่เก็บข้อมูลไม่ได้ ลงชื่อเข้าใช้ Claude แล้วเปิดหน้านี้ใหม่</span>';return}
   if(state?.id){const t=setInterval(()=>{if(ready){clearInterval(t);if(!cur&&sets.has(state.id))open(state.id).then(()=>{tab=state.tab||'sheet';show()})}},200);setTimeout(()=>clearInterval(t),15000)}
 }
-if(OWN&&navigator.serviceWorker?.controller){
-  // a newer copy is on the device: use it now if nothing is open, otherwise when the person goes back
-  let fresh=false;const swap=()=>{if(fresh&&!cur&&!$('dlg').open&&![...sessions.values()].some(s=>s.meta||s.dirty.size||s.pump))location.reload()};
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;swap()});
-  $('back').addEventListener('click',()=>setTimeout(swap,1500));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();navigator.serviceWorker.getRegistration().then(g=>g?.update()).catch(()=>{})}});
+$('ver').textContent='รุ่น '+VER;
+function tell(t,b){$('upd').hidden=false;$('upd').innerHTML=`<span class="grow">${t}</span><button id="updb">${b}</button>`}
+const NEWS='เฉลยและคะแนนจะปิดไว้จนกว่าจะกดส่งตรวจ';
+if(OWN){
+  try{const was=+localStorage.getItem('ver');if(was!==VER&&(was||localStorage.getItem('size')))tell(`อัปเดตเป็นรุ่น ${VER} แล้ว ${NEWS}`,'รับทราบ');localStorage.setItem('ver',VER)}catch{}
+  const sw=navigator.serviceWorker;let fresh=false;
+  const idle=()=>!cur&&!$('dlg').open&&![...sessions.values()].some(s=>s.meta||s.dirty.size||s.pump);
+  // a newer copy has reached this device: switch at once on the first page, or when the person comes back to it
+  const swap=()=>{if(!fresh)return;if(idle())location.reload();else if(!cur)setTimeout(swap,1000)};
+  $('upd').onclick=e=>{if(e.target.id==='updb'){if(fresh)location.reload();else $('upd').hidden=true}};
+  if(sw){
+    const had=!!sw.controller;
+    sw.addEventListener('controllerchange',()=>{if(!had)return;fresh=true;tell('มีรุ่นใหม่พร้อมใช้แล้ว','เปิดรุ่นใหม่');swap()});
+    $('back').addEventListener('click',()=>setTimeout(swap,300));
+    const look=async()=>{const g=await sw.getRegistration();if(!g)return false;await g.update();return!!(g.installing||g.waiting)||fresh};
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();look().catch(()=>{})}});
+    $('check').hidden=!isSecureContext;
+    $('check').onclick=async()=>{$('check').textContent='กำลังตรวจ';let t;try{t=await look()?'พบรุ่นใหม่ กำลังโหลด':'เป็นรุ่นล่าสุดแล้ว'}catch{t='ตรวจไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่'}$('check').textContent=t};
+  }
 }
 resize(size);
 const hot=window.claude?.hot;
@@ -722,3 +737,4 @@ window.__t={backup,restore,Field,read,pack,unpack,parseKey,get cur(){return cur}
 </script>
 </body>
 </html>
+<!--build a944b06b78-->
