@@ -83,7 +83,7 @@ input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);bo
 .tags div{font-size:13px;color:#a72649;white-space:nowrap;padding:2px 0 0 3px;border-top:1px solid transparent}
 .tags .new{border-top-color:var(--pink)}
 .strip{position:relative;height:calc(var(--u)*56*var(--n,10));touch-action:none;cursor:crosshair;overflow:hidden}
-.strip.er{cursor:none}
+.strip.er{cursor:none}.done .strip{cursor:default}
 .strip svg,.strip canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tools{background:var(--bar);display:flex;justify-content:center;gap:6px;padding:8px 8px max(8px,env(safe-area-inset-bottom));flex-wrap:nowrap}
 #tools button{padding:4px 10px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:transparent;background:none}
@@ -100,6 +100,8 @@ input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);bo
 .k{display:grid;grid-template-columns:40px repeat(4,44px);gap:4px;margin-bottom:4px;align-items:center}
 .k button{padding:0;border-radius:50%}
 .k [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.shut{grid-column:2/5;color:var(--soft);font-size:14px;min-height:44px;display:flex;align-items:center}
+.k .fix{border-radius:10px;font-size:14px}
 .panel{background:var(--bar);border-radius:12px;padding:16px;margin-bottom:20px;display:grid;gap:12px}
 .big{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1}
 .bars{display:grid;gap:10px}
@@ -128,7 +130,7 @@ dialog form{display:grid;gap:14px}
   </div>
   <div id="shelf" class="shelf"></div>
   <button id="more" hidden style="margin-top:16px">แสดงเพิ่ม</button>
-  <div class="row" id="files" hidden style="margin-top:16px"><button id="export" hidden>สำรองทุกชุด</button><button id="import">นำเข้าไฟล์สำรอง</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง"><span id="fmsg" class="small" role="status"></span></div>
+  <div class="row" id="files" hidden style="margin-top:16px"><button id="export" hidden>สำรองทุกชุด</button><button id="import">นำเข้าไฟล์สำรอง</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง"><span id="fmsg" class="small" role="status"></span><span class="grow"></span><span id="ver" class="small"></span></div>
   <section class="try" id="try" hidden style="margin-top:16px">
     <h2>ลองฝนดูก่อน</h2>
     <p>ลากไปมาในวงจนทึบ แล้วสลับเป็นยางลบถูออก</p>
@@ -147,6 +149,7 @@ dialog form{display:grid;gap:14px}
   </header>
   <nav id="jump" aria-label="ไปยัง Part"></nav>
   <div id="pane">
+    <p id="handed" class="note" hidden style="margin:4px 8px 12px">ส่งตรวจแล้ว กระดาษใบนี้แก้ไม่ได้ ถ้าจะทำอีกรอบ กด "ทำใหม่" ที่หน้ารวมชุด</p>
     <div id="sheet" class="paper"></div>
     <div id="key" class="wrap" hidden></div>
     <div id="result" class="wrap" hidden></div>
@@ -311,6 +314,10 @@ async function local(){
 /* ---------- state ---------- */
 const OWN=!window.claude; // opened outside Claude: this browser is the only copy
 let store=null,ready=false,cur=null,tab='sheet',tool='pencil',shown=40,filter='all';
+const VER=2; // shown on the first page so an update can be recognised
+/* m.sent: time the paper was handed in. Until then the key and every score stay hidden. */
+const hasKey=m=>/[A-D]/.test(m.key),sealed=m=>!m.sent;
+let seen=new Set(); // key entries typed during this visit to the key tab; everything else is masked
 const sets=new Map(),sessions=new Map(),EMPTY='-'.repeat(200);
 let size=0;try{size=+localStorage.getItem('size')||0}catch{}
 if(!size)size=innerWidth<600?36:32;
@@ -335,9 +342,9 @@ function drawHome(){
   $('find').hidden=all.length<4;
   $('try').hidden=!ready||all.length>0;
   if(ready)$('msg').textContent=all.length?(t&&!l.length?'ไม่พบชุดที่ชื่อตรงกับคำค้น':all.length+' ชุด'):'ยังไม่มีชุดกระดาษคำตอบ สร้างได้ไม่จำกัดจำนวนชุด';
-  $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=grade(m);return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p><div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
+  $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=m.sent?grade(m):{n:0};return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p>${!m.sent&&hasKey(m)?'<p class="small">เฉลยปิดอยู่</p>':''}<div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
   $('shelf').querySelectorAll('.card').forEach(e=>thumb(e.querySelector('canvas'),sets.get(e.dataset.id)));
-  $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('export').hidden=!OWN||!all.length;
+  $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('ver').textContent='รุ่น '+VER;$('export').hidden=!OWN||!all.length;
 }
 function ask(title,text,ok,val){
   $('dt').textContent=title;$('dp').textContent=text;$('dp').hidden=!text;$('dok').textContent=ok;
@@ -357,7 +364,7 @@ $('more').onclick=()=>{shown+=40;drawHome()};
 $('shelf').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const m=sets.get(b.closest('.card').dataset.id);
   if(b.dataset.a==='open')open(m.id);
-  if(b.dataset.a==='again'){const n=await ask('ทำชุดนี้ใหม่','ได้กระดาษเปล่าใบใหม่พร้อมเฉลยเดิม ใบเก่ายังอยู่','สร้างใบใหม่',m.name.replace(/ \(รอบ \d+\)$/,'')+' (รอบ '+(+(/\(รอบ (\d+)\)$/.exec(m.name)?.[1]||1)+1)+')');if(n)create(n,m.key)}
+  if(b.dataset.a==='again'){const n=await ask('ทำชุดนี้ใหม่','ได้กระดาษเปล่าใบใหม่พร้อมเฉลยเดิมที่ปิดไว้ ใบเก่ายังอยู่','สร้างใบใหม่',m.name.replace(/ \(รอบ \d+\)$/,'')+' (รอบ '+(+(/\(รอบ (\d+)\)$/.exec(m.name)?.[1]||1)+1)+')');if(n)create(n,m.key)}
   if(b.dataset.a==='del'&&await ask('ลบ '+m.name,'รอยฝนและเฉลยของชุดนี้จะหายถาวร','ลบชุดนี้')){
     const s=sessions.get(m.id);if(s){s.gone=true;await s.pump}
     try{await store.del(m.id);sets.delete(m.id);sessions.delete(m.id);drawHome()}
@@ -388,7 +395,7 @@ async function open(id,fresh){
     for(const[k,o]of sessions)if(!(o.meta||o.dirty.size||o.pump))sessions.delete(k);
     sessions.set(id,s);
   }
-  cur=s;tab='sheet';filter='all';$('name').value=s.m.name;$('home').hidden=true;$('work').hidden=false;
+  cur=s;tab='sheet';seen=new Set();filter='all';$('name').value=s.m.name;$('home').hidden=true;$('work').hidden=false;
   buildSheet(s);show();$('pane').scrollTop=0;
   if(s.loaded){status('');return s}
   status('กำลังเปิด');$('sheet').style.opacity=.5;
@@ -444,6 +451,7 @@ function crumb(el,e){
   c.onanimationend=()=>c.remove();el.append(c);
 }
 function tips(el,e){
+  if(el._f.b!=null&&cur?.m.sent)return hideTips();
   const u=el.getBoundingClientRect().width/GW;
   if(tool==='eraser'){const w=ER*2*u;$('rub').hidden=false;Object.assign($('rub').style,{width:w+'px',height:w+'px',transform:`translate(${e.clientX-w/2}px,${e.clientY-w/2}px)`})}else $('rub').hidden=true;
   const L=$('loupe');if(e.pointerType!=='touch'||!stroke){L.hidden=true;return}
@@ -475,9 +483,9 @@ function down(e){
   if(e.pointerType==='touch'){
     pts.set(e.pointerId,{y:e.clientY});
     // two fingers scroll; once a stylus is in use, one finger scrolls too
-    if(pts.size>1||(penAt&&el._f.b!=null)){if(stroke?.type==='touch')cancel();pan={y:midY(),v:0,t:performance.now()};el.setPointerCapture(e.pointerId);return}
+    if(pts.size>1||((penAt||cur?.m.sent)&&el._f.b!=null)){if(stroke?.type==='touch')cancel();pan={y:midY(),v:0,t:performance.now()};el.setPointerCapture(e.pointerId);return}
   }
-  if(stroke||(el._f.b!=null&&!cur?.loaded))return;
+  if(stroke||(el._f.b!=null&&(!cur?.loaded||cur.m.sent)))return;
   e.preventDefault();el.setPointerCapture(e.pointerId);
   const[x,y]=at(el,e);stroke={el,f:el._f,s:el._f.b!=null?cur:null,x,y,tool,id:e.pointerId,type:e.pointerType,was:new Map(),lift:0};
   draw(stroke,e);tips(el,e);
@@ -509,7 +517,7 @@ function setTool(t){
 $('pencil').onclick=$('padp').onclick=()=>setTool('pencil');
 $('eraser').onclick=$('pade').onclick=()=>setTool('eraser');
 function step(a,b){
-  const s=cur,u=s?.[a].pop();if(!u||stroke)return;
+  const s=cur;if(!s||stroke||s.m.sent)return;const u=s[a].pop();if(!u)return;
   const now=new Map();for(const[r,v]of u.was){now.set(r,u.f.row(r));u.f.put(r,v)}
   u.f.render();s[b].push({f:u.f,was:now});changed(s,u.f,now.keys());
 }
@@ -533,7 +541,7 @@ $('minus').onclick=()=>resize(size-4);$('plus').onclick=()=>resize(size+4);
 function tally(){
   if(!cur)return;const w=[...cur.m.ans].filter(c=>c==='*'||c==='~').length;
   $('count').textContent=done(cur.m.ans)+'/200'+'';if(w){const x=document.createElement('span');x.textContent='เช็ก '+w;$('count').append(' ',x)}$('count').setAttribute('aria-label',`ฝนแล้ว ${done(cur.m.ans)} จาก 200 ข้อ ควรเช็ก ${w} ข้อ`);
-  $('undo').disabled=!cur.undo.length;$('redo').disabled=!cur.redo.length;
+  const x=!!cur.m.sent;$('undo').disabled=x||!cur.undo.length;$('redo').disabled=x||!cur.redo.length;$('pencil').disabled=$('eraser').disabled=x;$('handed').hidden=!x;$('sheet').classList.toggle('done',x);
 }
 let lastJump=0;
 $('count').onclick=()=>{const a=cur.m.ans,find=(re,f)=>{for(let q=f;q<=200;q++)if(re.test(a[q-1]))return q};
@@ -548,6 +556,7 @@ $('jump').innerHTML=PARTS.map(p=>`<button data-q="${p[1]}">Part ${p[0]} <span cl
 $('jump').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;$((tab==='key'?'k':'q')+q).scrollIntoView({block:'start'})};
 document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;show();$('pane').scrollTop=0}};
 function show(){
+  if(tab!=='key')seen=new Set();if(tab!=='sheet')$('handed').hidden=true;
   for(const t of['sheet','key','result'])$(t).hidden=t!==tab;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   $('tools').hidden=tab!=='sheet';$('jump').hidden=tab==='result';hideTips();
@@ -567,14 +576,20 @@ function parseKey(text,from){
   }else{let q=from;for(const w of t.split(/[\s,()./|]+/))if(/^[A-D?]+$/i.test(w))for(const c of w)put(q++,c)}
   return{out,bad};
 }
+const keyCount=()=>[...cur.m.key].filter(c=>c!=='-').length;
+function keyRow(q,edit){
+  const k=cur.m.key[q-1],hide=sealed(cur.m)&&k!=='-'&&!seen.has(q);
+  return`<b>${q}</b>`+(hide&&!edit?`<span class="shut">ใส่แล้ว</span><button class="fix" data-fix="${q}" aria-label="แก้เฉลยข้อ ${q}">แก้</button>`
+    :[...'ABCD'].slice(0,choices(q)).map(c=>`<button data-q="${q}" data-c="${c}" aria-pressed="${!hide&&k===c}">${c}</button>`).join(''));
+}
 function drawKey(){
-  const n=[...cur.m.key].filter(c=>c!=='-').length;
-  $('key').innerHTML=`<section class="panel"><h2>วางเฉลยทั้งชุด</h2><textarea id="paste" rows="4" placeholder="1. A  2. C  3. B  หรือ ABCDABCD" autocapitalize="characters" spellcheck="false" aria-label="ข้อความเฉลย"></textarea>
+  const n=keyCount(),shut=sealed(cur.m);
+  $('key').innerHTML=`${shut?`<p class="note" style="margin-bottom:16px">${n?'เฉลยที่ใส่ไว้ปิดอยู่ จะเปิดเมื่อกดส่งตรวจในหน้าผลตรวจ':'ใส่เฉลยได้เลย พอออกจากหน้านี้เฉลยจะปิดเอง และเปิดอีกครั้งเมื่อส่งตรวจ'}</p>`:''}<section class="panel"><h2>วางเฉลยทั้งชุด</h2><textarea id="paste" rows="4" placeholder="1. A  2. C  3. B  หรือ ABCDABCD" autocapitalize="characters" spellcheck="false" aria-label="ข้อความเฉลย"></textarea>
   <div class="row"><label class="row" style="flex-wrap:nowrap">ถ้าไม่มีเลขข้อ เริ่มที่ข้อ <input id="from" type="number" min="1" max="200" value="1" inputmode="numeric" style="width:84px"></label><button class="main" id="apply" disabled>ใส่เฉลย</button></div><p id="pre" class="small" role="status">ใส่ทีละช่วงได้ ข้อที่ไม่ได้วางจะคงเฉลยเดิม</p></section>
   <div class="row" style="margin-bottom:14px"><h2 class="grow">เฉลย <span id="kn">${n}</span> จาก 200 ข้อ</h2><button id="wipe"${n?'':' disabled'}>ล้างเฉลย</button></div>
-  <div class="keys">${Array.from({length:20},(_,b)=>`<div>${Array.from({length:10},(_,i)=>{const q=b*10+i+1;return`<div class="k" id="k${q}" role="group" aria-label="ข้อ ${q}"><b>${q}</b>${[...'ABCD'].slice(0,choices(q)).map(c=>`<button data-q="${q}" data-c="${c}" aria-pressed="${cur.m.key[q-1]===c}">${c}</button>`).join('')}</div>`}).join('')}</div>`).join('')}</div>`;
+  <div class="keys">${Array.from({length:20},(_,b)=>`<div>${Array.from({length:10},(_,i)=>{const q=b*10+i+1;return`<div class="k" id="k${q}" role="group" aria-label="ข้อ ${q}">${keyRow(q)}</div>`}).join('')}</div>`).join('')}</div>`;
 }
-function setKey(o){const a=[...cur.m.key];for(const q in o)a[q-1]=o[q];cur.m.key=a.join('');cur.meta=true;touch(cur)}
+function setKey(o){const a=[...cur.m.key];for(const q in o){a[q-1]=o[q];seen.add(+q)}cur.m.key=a.join('');cur.meta=true;touch(cur)}
 $('key').addEventListener('input',()=>{
   const{out,bad}=parseKey($('paste').value,clamp(+$('from').value||1,1,200)),q=Object.keys(out).map(Number);
   $('apply').disabled=!q.length;
@@ -582,8 +597,8 @@ $('key').addEventListener('input',()=>{
 });
 $('key').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c){const q=b.dataset.q,on=cur.m.key[q-1]===b.dataset.c;setKey({[q]:on?'-':b.dataset.c});
-    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!on&&x===b));const n=[...cur.m.key].filter(c=>c!=='-').length;$('kn').textContent=n;$('wipe').disabled=!n}
+  if(b.dataset.fix){const e=$('k'+b.dataset.fix);e.innerHTML=keyRow(+b.dataset.fix,true);e.querySelector('button').focus();return} // blank choices: the old answer is never shown
+  if(b.dataset.c){const q=+b.dataset.q,on=b.getAttribute('aria-pressed')==='true';setKey({[q]:on?'-':b.dataset.c});$('k'+q).innerHTML=keyRow(q);const n=keyCount();$('kn').textContent=n;$('wipe').disabled=!n}
   if(b.id==='apply'){const{out}=parseKey($('paste').value,clamp(+$('from').value||1,1,200));setKey(out);drawKey();$('pre').textContent=`ใส่เฉลยแล้ว ${Object.keys(out).length} ข้อ`}
   if(b.id==='wipe'&&await ask('ล้างเฉลยทั้งชุด','รอยฝนบนกระดาษคำตอบยังอยู่เหมือนเดิม','ล้างเฉลย')){cur.m.key=EMPTY;cur.meta=true;touch(cur);drawKey()}
 });
@@ -591,6 +606,9 @@ $('key').addEventListener('click',async e=>{
 /* ---------- result ---------- */
 function drawResult(){
   const m=cur.m,g=grade(m);
+  if(g.n&&sealed(m)){
+    const a=[...m.ans],d=done(m.ans),b=a.filter(c=>c==='-').length,w=200-d-b;
+    $('result').innerHTML=`<section class="panel"><h2>ยังไม่ได้ส่งตรวจ</h2><p>ฝนแล้ว <span class="big">${d}</span> จาก 200 ข้อ</p><p>ว่าง ${b} ข้อ${w?` · ฝนซ้ำหรือจางไป ${w} ข้อ`:''} · มีเฉลย ${g.n} ข้อ</p><p>คะแนนและเฉลยจะเปิดหลังส่งตรวจ ส่งแล้วแก้รอยฝนในใบนี้ไม่ได้อีก</p><div class="row"><button class="main" data-go="send">ทำเสร็จแล้ว ส่งตรวจ</button><button data-go="sheet">กลับไปทำต่อ</button></div></section>`;return}
   if(!g.n){$('result').innerHTML=`<section class="panel"><h2>ยังไม่มีเฉลยในชุดนี้</h2><p>ฝนแล้ว ${done(m.ans)} จาก 200 ข้อ ใส่เฉลยก่อนแล้วคะแนนจะขึ้นที่นี่</p><div><button class="main" data-go="key">ใส่เฉลย</button></div></section>`;return}
   const L=grade(m,1,100),R=grade(m,101,200),dbl=[...m.ans].filter((c,i)=>c==='*'&&m.key[i]!=='-').length;
   const kind=q=>{const k=m.key[q-1],a=m.ans[q-1];return k==='-'?null:a===k?'ok':a==='-'||a==='~'?'none':'no'};
@@ -601,7 +619,12 @@ function drawResult(){
   <div class="row" style="margin-bottom:12px">${[['all','ทั้งหมด'],['no','ผิด'],['none','ไม่ได้ตอบ']].map(([k,t])=>`<button data-f="${k}" ${filter===k?'class="main"':''} aria-pressed="${filter===k}">${t}</button>`).join('')}</div>
   <div class="res">${list.map(q=>{const a=m.ans[q-1],k=kind(q);return`<button class="${k}" data-q="${q}"><span>${q}</span><b>${k==='ok'?'✓':'✗'}</b><span style="grid-column:1/-1">${say[a]||a}${k==='ok'?'':' → '+m.key[q-1]}</span></button>`}).join('')||'<p>ไม่มีข้อในกลุ่มนี้</p>'}</div>`;
 }
-$('result').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){tab='key';show()}if(b.dataset.f){filter=b.dataset.f;drawResult()}if(b.dataset.q)goto(+b.dataset.q)};
+async function send(){
+  const s=cur,left=200-done(s.m.ans);
+  if(!await ask('ส่งตรวจเลยไหม',(left?`ยังมี ${left} ข้อที่ว่างหรืออ่านไม่ได้ `:'')+'ส่งแล้วจะเห็นเฉลยและแก้รอยฝนในใบนี้ไม่ได้อีก','ส่งตรวจ')||cur!==s)return;
+  s.m.sent=Date.now();s.meta=true;s.undo=[];s.redo=[];touch(s);show();$('pane').scrollTop=0;
+}
+$('result').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go==='send')return send();if(b.dataset.go){tab=b.dataset.go;show()}if(b.dataset.f){filter=b.dataset.f;drawResult()}if(b.dataset.q)goto(+b.dataset.q)};
 
 /* ---------- practice pad ---------- */
 const pad=new Field(1);$('pad').innerHTML=`<div class="strip" style="--n:1;width:calc(var(--u)*240)" role="img" aria-label="แถวทดลองฝน">${bubbles(0,1)}</div>`;
@@ -623,7 +646,7 @@ async function restore(o){
     const a=x?.m,g=x?.g||{};
     if(!a||!/^[\w-]{6,60}$/.test(a.id)||typeof a.name!=='string'||!/^[A-D*~-]{200}$/.test(a.ans)||!/^[A-D-]{200}$/.test(a.key)||!(a.updated>0)||!(a.created>0)){skip++;continue}
     if(sets.get(a.id)?.updated>=a.updated){skip++;continue}
-    const m={id:a.id,name:a.name.slice(0,80),created:+a.created,updated:+a.updated,ans:a.ans,key:a.key};
+    const m={id:a.id,name:a.name.slice(0,80),created:+a.created,updated:+a.updated,ans:a.ans,key:a.key,...(a.sent>0?{sent:+a.sent}:{})};
     const ok=[];for(let i=0;i<20;i++){const z=g['b'+i];if(z==null){ok.push('');continue}if(typeof z!=='string'||z.length>250000||!/^[zr][A-Za-z0-9+/=]+$/.test(z))break;ok.push(z)}
     if(ok.length<20){skip++;continue}
     for(let i=0;i<20;i++)if(ok[i]||sets.has(m.id))await store.chunk(m.id,i,ok[i]);
@@ -682,6 +705,13 @@ async function boot(state){
     $('msg').insertAdjacentHTML('afterend',OWN&&!web&&isSecureContext&&navigator.maxTouchPoints>1&&navigator.standalone===false?'<p class="note">ก่อนเริ่มทำข้อสอบ แตะปุ่มแชร์แล้วเลือก Add to Home Screen จากนั้นเปิดจากไอคอนบนหน้าจอโฮม ชุดที่ทำไว้ใน Safari จะไม่ตามไปเอง</p>':'<p class="small">บันทึกไว้ในเครื่องนี้เท่านั้น ควรสำรองเป็นระยะ</p>')}
   else{clearTimeout(slow);$('msg').innerHTML='<span class="note">เปิดที่เก็บข้อมูลไม่ได้ ลงชื่อเข้าใช้ Claude แล้วเปิดหน้านี้ใหม่</span>';return}
   if(state?.id){const t=setInterval(()=>{if(ready){clearInterval(t);if(!cur&&sets.has(state.id))open(state.id).then(()=>{tab=state.tab||'sheet';show()})}},200);setTimeout(()=>clearInterval(t),15000)}
+}
+if(OWN&&navigator.serviceWorker?.controller){
+  // a newer copy is on the device: use it now if nothing is open, otherwise when the person goes back
+  let fresh=false;const swap=()=>{if(fresh&&!cur&&!$('dlg').open&&![...sessions.values()].some(s=>s.meta||s.dirty.size||s.pump))location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh=true;swap()});
+  $('back').addEventListener('click',()=>setTimeout(swap,1500));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();navigator.serviceWorker.getRegistration().then(g=>g?.update()).catch(()=>{})}});
 }
 resize(size);
 const hot=window.claude?.hot;
