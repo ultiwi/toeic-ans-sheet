@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กระดาษคำตอบ TOEIC</title>
+<meta name="claude:search" content="A practice answer sheet for TOEIC Listening and Reading tests with 200 questions. People shade bubbles with a realistic pencil, rub marks out with an eraser that leaves faint traces, add an answer key to each sheet and see the score by part. It looks like a pink-printed optical mark (OMR) form on a desk, with a drawer of saved sheets. Also called a bubble sheet or กระดาษคำตอบแบบฝน.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-700-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TOEIC Sheet">
+<script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<style>
+:root{color-scheme:light dark;--desk:#f5c3cc;--ink:#32101b;--soft:#7b3347;--bar:#fff;--line:#dd93a3;--red:#c42650;--sun:#ffc531;--paper:#fffefd;--pink:#cf3f63;--good:#0b6b57;--bad:#b3123d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#35131d;--ink:#fde8ec;--soft:#dca3b0;--bar:#4a1c29;--line:#77374a;--paper:#efe9e6;--good:#7fe0c6;--bad:#ff9db3}}
+:root[data-theme=dark]{--desk:#35131d;--ink:#fde8ec;--soft:#dca3b0;--bar:#4a1c29;--line:#77374a;--paper:#efe9e6;--good:#7fe0c6;--bad:#ff9db3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","Noto Sans Thai",Thonburi,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:700}
+h2{font-size:22px;line-height:1.3}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bar);border-radius:10px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.quiet{background:none;border-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bar);padding:8px 12px}
+.view{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wrap{max-width:1240px;margin:auto;padding:20px max(16px,4vw)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.small{font-size:14px;color:var(--soft)}
+/* drawer */
+.top{display:grid;gap:14px;padding-block:12px 24px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;background:var(--bar);border-radius:12px;padding:12px;align-items:start}
+.card .open{padding:0;border:0;border-radius:4px;background:#fffefd;line-height:0;box-shadow:0 2px 0 var(--line)}
+.card canvas{width:104px;height:134px}
+.card h2{font-size:18px;overflow-wrap:anywhere}
+.card b{font-size:24px;line-height:1.2}
+.card .row{gap:4px;margin-top:6px}
+.card .row button{padding:4px 10px;font-size:14px}
+.try button{background:#fff;border-color:#dd93a3}
+.try{background:var(--paper);color:#32101b;border-radius:6px;padding:20px 16px;display:grid;gap:12px;justify-items:center;text-align:center;--u:min(1.55px,.36vw)}
+.note{background:var(--sun);color:#32101b;padding:10px 14px;border-radius:10px}
+/* sheet */
+#work{display:flex;flex-direction:column;overflow:hidden}
+#head{background:var(--bar);padding:6px max(10px,2vw);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#name{flex:1 1 120px;border-color:transparent;font-weight:700;background:none;padding:4px 6px;text-overflow:ellipsis}
+#save{font-size:13px;color:var(--soft);white-space:nowrap}
+.tabs{display:flex;gap:4px;flex:1 1 280px;max-width:420px}
+.tabs button{flex:1;padding:4px 6px;border-color:transparent;background:none}
+.tabs [aria-pressed=true]{background:var(--desk);font-weight:700}
+#jump{display:flex;gap:6px;overflow-x:auto;padding:8px max(10px,2vw);scrollbar-width:none}
+#jump button{flex:none;border-radius:22px;font-size:14px;padding:4px 14px}
+#pane{flex:1;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.paper{background:var(--paper);color:#32101b;margin:4px auto 24px;width:min(1320px,100% - 16px);padding:18px 12px 28px;border-radius:3px;box-shadow:0 3px 0 rgba(80,10,30,.22);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.formhead{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;border-bottom:2px solid var(--pink);padding-bottom:12px;color:#a72649}
+.formhead h2{font-size:26px}
+.formhead div{flex:1 1 140px;border:1px solid var(--pink);padding:3px 8px;font-size:13px}
+.formhead div span{display:block;color:#32101b;font-size:16px;min-height:25px;overflow-wrap:anywhere}
+.sec{background:var(--pink);color:#fff;font-weight:700;padding:4px 12px;margin:22px 0 14px;display:flex;justify-content:space-between}
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--u)*240 + 100px)),1fr));gap:22px 8px}
+.block{display:grid;grid-template-columns:52px calc(var(--u)*240) 44px;justify-content:center;touch-action:pan-y}
+.nums,.tags{display:grid;grid-auto-rows:calc(var(--u)*56)}
+.nums div{display:flex;flex-direction:column;justify-content:center;align-items:end;padding-right:8px;font-weight:700;line-height:1;border-left:9px solid transparent;background:linear-gradient(#32101b,#32101b) 0 50%/7px 5px no-repeat;background-origin:border-box}
+.nums small{font-size:12px;color:#b3123d;margin-top:3px;white-space:nowrap}
+.nums .hit{outline:3px solid var(--sun);outline-offset:-3px;border-radius:6px}
+.tags div{font-size:13px;color:#a72649;white-space:nowrap;padding:2px 0 0 3px;border-top:1px solid transparent}
+.tags .new{border-top-color:var(--pink)}
+.strip{position:relative;height:calc(var(--u)*56*var(--n,10));touch-action:none;cursor:crosshair;overflow:hidden}
+.strip.er{cursor:none}
+.strip svg,.strip canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tools{background:var(--bar);display:flex;justify-content:center;gap:6px;padding:8px 8px max(8px,env(safe-area-inset-bottom));flex-wrap:nowrap}
+#tools button{padding:4px 10px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-color:transparent;background:none}
+#tools button{flex:none}
+#tools [aria-pressed=true],.try [aria-pressed=true]{background:var(--sun);color:#32101b;font-weight:700}
+#tools svg{width:24px;height:24px;flex:none}
+#count{background:none;border-color:transparent;font-size:14px;white-space:nowrap}
+#loupe{position:fixed;width:132px;height:132px;border-radius:50%;border:4px solid var(--sun);background:#fffefd;pointer-events:none;z-index:9;left:0;top:0}
+#rub{position:fixed;border-radius:7px;border:2px solid #32101b;background:rgba(255,255,255,.55);pointer-events:none;z-index:8;left:0;top:0}
+.crumb{position:absolute;width:5px;height:2.5px;border-radius:2px;background:#77717a;pointer-events:none;animation:fall .9s ease-in forwards}
+@keyframes fall{60%{opacity:1}to{transform:translate(var(--x),26px) rotate(200deg);opacity:0}}
+/* key + result */
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.k{display:grid;grid-template-columns:40px repeat(4,44px);gap:4px;margin-bottom:4px;align-items:center}
+.k button{padding:0;border-radius:50%}
+.k [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.panel{background:var(--bar);border-radius:12px;padding:16px;margin-bottom:20px;display:grid;gap:12px}
+.big{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1}
+.bars{display:grid;gap:10px}
+.bars div{display:grid;grid-template-columns:62px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.bars i{height:14px;background:var(--desk);display:block;border-radius:3px;overflow:hidden}
+.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--red)}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.res button{display:grid;grid-template-columns:1fr auto;text-align:left;line-height:1.25;padding:6px 8px;font-size:14px}
+.res b{font-size:16px}
+.res .ok b{color:var(--good)}.res .no b,.res .none b{color:var(--bad)}
+dialog{border:0;border-radius:14px;background:var(--bar);color:var(--ink);width:min(440px,100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(40,5,15,.5)}
+dialog form{display:grid;gap:14px}
+@media(max-width:560px){#tools button span{display:none}#tools{gap:0}#tools button{padding:4px}#tools .t{min-width:52px}#tools #count{display:block;white-space:normal;width:62px;font-size:13px;line-height:1.2;text-align:center}#tools #count span{display:block}#head{padding-bottom:4px}#jump{padding-block:6px}}
+@media(prefers-reduced-motion:reduce){.crumb{display:none}}
+</style>
+</head>
+<body>
+<main id="home" class="view"><div class="wrap">
+  <div class="row" style="justify-content:flex-end;min-height:36px"><claude-share></claude-share></div>
+  <div class="top">
+    <h1>กระดาษคำตอบ TOEIC</h1>
+    <div class="row"><button class="main" id="new">สร้างชุดใหม่</button><input id="find" class="grow" type="search" placeholder="ค้นหาชื่อชุด" aria-label="ค้นหาชื่อชุด" hidden style="max-width:320px"></div>
+    <p id="msg" class="small" role="status">กำลังเปิดชุดที่บันทึกไว้</p>
+  </div>
+  <div id="shelf" class="shelf"></div>
+  <button id="more" hidden style="margin-top:16px">แสดงเพิ่ม</button>
+  <div class="row" id="files" hidden style="margin-top:16px"><button id="export" hidden>สำรองทุกชุด</button><button id="import">นำเข้าไฟล์สำรอง</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง"><span id="fmsg" class="small" role="status"></span></div>
+  <section class="try" id="try" hidden style="margin-top:16px">
+    <h2>ลองฝนดูก่อน</h2>
+    <p>ลากไปมาในวงจนทึบ แล้วสลับเป็นยางลบถูออก</p>
+    <div id="pad"></div>
+    <div class="row"><button id="padp" aria-pressed="true">ดินสอ</button><button id="pade" aria-pressed="false">ยางลบ</button></div>
+    <p id="padr" role="status" style="font-weight:700">ยังไม่มีคำตอบ</p>
+  </section>
+</div></main>
+
+<main id="work" class="view" hidden>
+  <header id="head">
+    <button class="quiet" id="back" aria-label="กลับไปหน้ารวมชุด">‹ ชุดทั้งหมด</button>
+    <input id="name" aria-label="ชื่อชุด" maxlength="80">
+    <span id="save" role="status"></span>
+    <nav class="tabs"><button data-tab="sheet">ฝนคำตอบ</button><button data-tab="key">เฉลย</button><button data-tab="result">ผลตรวจ</button></nav>
+  </header>
+  <nav id="jump" aria-label="ไปยัง Part"></nav>
+  <div id="pane">
+    <div id="sheet" class="paper"></div>
+    <div id="key" class="wrap" hidden></div>
+    <div id="result" class="wrap" hidden></div>
+  </div>
+  <footer id="tools">
+    <button class="t" id="pencil" aria-label="ดินสอ" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-5.6L16.8 3.2l4 4L8.600 19.400z" fill="#f0a500" stroke="#32101b" stroke-width="1.300"/><path d="M3 21l1.600-5.600 4 4z" fill="#f3d9b5" stroke="#32101b"/><path d="M3 21l.8-2.700 1.900 1.900z" fill="#32101b"/></svg><span>ดินสอ</span></button>
+    <button class="t" id="eraser" aria-label="ยางลบ" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.500 14.500L13 4l7.500 7.500L12 20H8z" fill="#fff" stroke="#32101b" stroke-width="1.300"/><path d="M8 9l7.500 7.500L20.500 11.500 13 4z" fill="#3f7fd0" stroke="#32101b" stroke-width="1.300"/></svg><span>ยางลบ</span></button>
+    <button id="undo" aria-label="เลิกทำ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></svg></button>
+    <button id="redo" aria-label="ทำซ้ำ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 000 10h4"/></svg></button>
+    <button id="minus" aria-label="ย่อวงคำตอบ">−</button>
+    <button id="plus" aria-label="ขยายวงคำตอบ">+</button>
+    <button id="count"></button>
+  </footer>
+</main>
+<canvas id="loupe" width="264" height="264" hidden></canvas>
+<div id="rub" hidden></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><input id="di" maxlength="80" aria-label="ชื่อชุด"><div class="row" style="justify-content:flex-end"><button value="" formnovalidate>ยกเลิก</button><button class="main" value="ok" id="dok"></button></div></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+
+/* ---------- test format ---------- */
+const PARTS=[[1,1,6],[2,7,31],[3,32,70],[4,71,100],[5,101,130],[6,131,146],[7,147,200]];
+const partOf=q=>PARTS.find(p=>q<=p[2])[0];
+const choices=q=>partOf(q)===2?3:4;
+
+/* ---------- graphite model ----------
+   Paper is a grid: one bubble is 40 cells wide, columns 60 apart, rows 56 apart.
+   d = loose graphite (0..1), s = stain pressed into the fibres. */
+const P=60,RH=56,GW=240,SM=.4,GT=256;
+const grain=new Float32Array(GT*GT);
+{ // paper tooth: fine noise plus a softer, blurred octave
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const a=Float32Array.from({length:GT*GT},rnd);
+  for(let y=0;y<GT;y++)for(let x=0;x<GT;x++){
+    let b=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)b+=a[((y+j)&255)*GT+((x+i)&255)];
+    grain[y*GT+x]=clamp(.35*a[y*GT+x]+.65*((b/9-.5)*2.4+.5));
+  }
+}
+class Field{
+  constructor(rows){
+    this.rows=rows;this.h=rows*RH;
+    this.d=new Float32Array(GW*this.h);this.s=new Float32Array(GW*this.h);
+    this.cv=document.createElement('canvas');this.cv.width=GW*2;this.cv.height=this.h*2;
+    this.cx=this.cv.getContext('2d');
+  }
+  render(x0=0,y0=0,x1=GW,y1=this.h){
+    x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(GW,Math.ceil(x1));y1=Math.min(this.h,Math.ceil(y1));
+    if(x1<=x0||y1<=y0)return;
+    const w=(x1-x0)*2,h=(y1-y0)*2,im=this.cx.createImageData(w,h),o=im.data,{d,s}=this;
+    for(let py=0;py<h;py++){
+      const Y=py+y0*2,fy=(Y+.5)/2-.5,ya=Math.max(0,Math.floor(fy)),yb=Math.min(this.h-1,ya+1),ty=Math.max(0,fy-ya);
+      for(let px=0;px<w;px++){
+        const X=px+x0*2,fx=(X+.5)/2-.5,xa=Math.max(0,Math.floor(fx)),xb=Math.min(GW-1,xa+1),tx=Math.max(0,fx-xa);
+        const a=ya*GW+xa,b=ya*GW+xb,c=yb*GW+xa,e=yb*GW+xb;
+        const w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
+        const D=d[a]*w0+d[b]*w1+d[c]*w2+d[e]*w3,S=s[a]*w0+s[b]*w1+s[c]*w2+s[e]*w3;
+        if(D<.004&&S<.004)continue;
+        const g=grain[(Y&255)*GT+(X&255)];
+        const al=clamp(D*1.8-g*.8)*(.55+.37*D),st=S*(.6+.45*(1-g)),t=1-(1-al)*(1-st),sh=46+g*22*D;
+        const k=(py*w+px)*4;o[k]=sh;o[k+1]=sh+1;o[k+2]=sh+7;o[k+3]=t*255;
+      }
+    }
+    this.cx.putImageData(im,x0*2,y0*2);
+  }
+  // drag the lead from one point to the next: each touch adds a little graphite
+  pencil(x0,y0,x1,y1,press){
+    const len=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(len/.8)),r=2.7+press*1.3,rate=.1+press*.22,R=Math.ceil(r)+1;
+    for(let i=1;i<=n;i++){
+      const cx=x0+(x1-x0)*i/n+(Math.random()-.5)*.5,cy=y0+(y1-y0)*i/n+(Math.random()-.5)*.5;
+      for(let y=Math.max(0,Math.floor(cy)-R);y<=Math.min(this.h-1,Math.floor(cy)+R);y++)
+      for(let x=Math.max(0,Math.floor(cx)-R);x<=Math.min(GW-1,Math.floor(cx)+R);x++){
+        const f=clamp((r-Math.hypot(x+.5-cx,y+.5-cy))/1.6);if(!f)continue;
+        const k=y*GW+x,v=this.d[k]+=(1-this.d[k])*rate*f;
+        if(this.s[k]<v*.2)this.s[k]=v*.2;
+      }
+    }
+    return R+1;
+  }
+  // rubber lifts a share of what is left, drags some along, and thins the stain slowly
+  erase(x0,y0,x1,y1,press){
+    const len=Math.hypot(x1-x0,y1-y0);if(len<.3)return[0,0];
+    const n=Math.max(1,Math.ceil(len/2)),st=len/n/2,r=ER,ux=(x1-x0)/len,uy=(y1-y0)/len,R=r+1;let lifted=0;
+    for(let i=1;i<=n;i++){
+      const cx=x0+(x1-x0)*i/n,cy=y0+(y1-y0)*i/n;
+      for(let y=Math.max(0,Math.floor(cy-R));y<=Math.min(this.h-1,Math.ceil(cy+R));y++)
+      for(let x=Math.max(0,Math.floor(cx-R));x<=Math.min(GW-1,Math.ceil(cx+R));x++){
+        const f=clamp((r-Math.hypot(x+.5-cx,y+.5-cy))/3);if(!f)continue;
+        const k=y*GW+x,D=this.d[k];if(!D&&!this.s[k])continue;
+        const g=grain[((y*2)&255)*GT+((x*2)&255)],m=D*clamp((.045+.055*press)*(.55+.9*g)*f*st);
+        this.d[k]=D-m<.012?0:D-m;this.s[k]*=1-.028*f*st;if(this.s[k]<.006)this.s[k]=0;
+        lifted+=m;
+        const tx=Math.round(x+ux*7),ty=Math.round(y+uy*7);
+        if(m>.002&&tx>=0&&tx<GW&&ty>=0&&ty<this.h){const j=ty*GW+tx;this.s[j]=Math.min(.3,this.s[j]+m*.09)}
+      }
+    }
+    return[R+9,lifted];
+  }
+  darkness(row,c){
+    const cx=c*P+P/2,cy=row*RH+RH/2;let t=0,n=0;
+    for(let y=cy-17;y<cy+17;y++)for(let x=cx-17;x<cx+17;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=17){t+=this.d[y*GW+x];n++}
+    return t/n;
+  }
+  row(r){const a=r*RH*GW,b=a+RH*GW;return{d:this.d.slice(a,b),s:this.s.slice(a,b)}}
+  put(r,v){this.d.set(v.d,r*RH*GW);this.s.set(v.s,r*RH*GW)}
+}
+const ER=11,FULL=.4,FAINT=.12;
+/* A-D = read, '-' = blank, '~' = something there but too light, '*' = two or more marked */
+function read(f,row,n){
+  const v=[];for(let c=0;c<n;c++)v.push(f.darkness(row,c));
+  const on=v.filter(x=>x>=FULL).length;
+  if(on>1)return'*';
+  if(on===1)return'ABCD'[v.findIndex(x=>x>=FULL)];
+  return Math.max(...v)>=FAINT?'~':'-';
+}
+
+/* ---------- packing ---------- */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
+async function pack(f){
+  const n=f.d.length,u=new Uint8Array(n);
+  for(let i=0;i<n;i+=2){
+    u[i>>1]=Math.round(f.d[i]*15)<<4|Math.round(f.d[i+1]*15);
+    u[(n+i)>>1]=Math.round(f.s[i]/SM*15)<<4|Math.round(f.s[i+1]/SM*15);
+  }
+  if(!u.some(x=>x))return'';
+  return self.CompressionStream?'z'+b64(await pipe(u,new CompressionStream('deflate'))):'r'+b64(u);
+}
+async function unpack(f,t){
+  f.d.fill(0);f.s.fill(0);
+  if(t){let u=unb(t.slice(1));if(t[0]==='z')u=await pipe(u,new DecompressionStream('deflate'));
+    const n=f.d.length;
+    for(let i=0;i<n;i+=2){const a=u[i>>1],b=u[(n+i)>>1];f.d[i]=(a>>4)/15;f.d[i+1]=(a&15)/15;f.s[i]=(b>>4)/15*SM;f.s[i+1]=(b&15)/15*SM}}
+  f.render();
+}
+
+/* ---------- storage: private cloud rows, or this browser if there is no cloud ---------- */
+function cloud(db,uid){
+  const col=db.collection('data/users/'+uid),g=id=>col.doc(id).collection('g');
+  const again=async fn=>{try{return await fn()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,500+Math.random()*700));return fn()}};
+  return{cloud:true,
+    watch:(next,err)=>col.onSnapshot(s=>next(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),err),
+    put:m=>again(()=>col.doc(m.id).set(m)),
+    chunks:async id=>Object.fromEntries((await again(()=>g(id).get())).docs.map(d=>[d.id,d.data().z])),
+    chunk:(id,i,z)=>again(()=>z?g(id).doc('b'+i).set({z}):g(id).doc('b'+i).delete()),
+    del:async id=>{for(const d of(await again(()=>g(id).get())).docs)await again(()=>g(id).doc(d.id).delete());await again(()=>col.doc(id).delete())}};
+}
+async function local(){
+  const D=await new Promise((ok,no)=>{const r=indexedDB.open('toeic-sheet',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('g')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const q=(st,fn)=>new Promise((ok,no)=>{const t=D.transaction(st,'readwrite'),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+  const api={list:()=>q('m',s=>s.getAll()),watch:(next,err)=>{api.list().then(l=>next(l,false),err)},
+    put:m=>q('m',s=>s.put(m)),
+    chunks:async id=>{const o={};for(let i=0;i<20;i++){const z=await q('g',s=>s.get(id+'/b'+i));if(z)o['b'+i]=z}return o},
+    chunk:(id,i,z)=>q('g',s=>z?s.put(z,id+'/b'+i):s.delete(id+'/b'+i)),
+    del:async id=>{await q('g',s=>s.delete(IDBKeyRange.bound(id+'/',id+'/~')));await q('m',s=>s.delete(id))}};
+  return api;
+}
+
+/* ---------- state ---------- */
+const OWN=!window.claude; // opened outside Claude: this browser is the only copy
+let store=null,ready=false,cur=null,tab='sheet',tool='pencil',shown=40,filter='all';
+const sets=new Map(),sessions=new Map(),EMPTY='-'.repeat(200);
+let size=0;try{size=+localStorage.getItem('size')||0}catch{}
+if(!size)size=innerWidth<600?36:32;
+
+/* ---------- drawer ---------- */
+const fmt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+const done=a=>[...a].filter(c=>c>='A'&&c<='D').length;
+function grade(m,from=1,to=200){
+  const r={ok:0,no:0,none:0,n:0};
+  for(let q=from;q<=to;q++){const k=m.key[q-1],a=m.ans[q-1];if(k==='-')continue;r.n++;r[a===k?'ok':a==='-'||a==='~'?'none':'no']++}
+  return r;
+}
+function thumb(cv,m){
+  cv.width=208;cv.height=268;const c=cv.getContext('2d');c.fillStyle='#fffefd';c.fillRect(0,0,208,268);
+  c.fillStyle='#cf3f63';c.fillRect(12,12,184,9);c.fillRect(12,140,184,5);
+  for(let i=0;i<200;i++){const s=i<100?0:1,k=i%100,x=14+(k/20|0)*37,y=(s?152:30)+(k%20)*5.3;
+    for(let j=0;j<choices(i+1);j++){const on='ABCD'[j]===m.ans[i];c.fillStyle=on?'#33343c':'#f0c3cd';c.fillRect(x+j*8,y,on?7:5,on?4:3)}}
+}
+function drawHome(){
+  const all=[...sets.values()].sort((a,b)=>b.updated-a.updated),t=$('find').value.trim().toLowerCase();
+  const l=all.filter(m=>m.name.toLowerCase().includes(t));
+  $('find').hidden=all.length<4;
+  $('try').hidden=!ready||all.length>0;
+  if(ready)$('msg').textContent=all.length?(t&&!l.length?'ไม่พบชุดที่ชื่อตรงกับคำค้น':all.length+' ชุด'):'ยังไม่มีชุดกระดาษคำตอบ สร้างได้ไม่จำกัดจำนวนชุด';
+  $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=grade(m);return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p><div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
+  $('shelf').querySelectorAll('.card').forEach(e=>thumb(e.querySelector('canvas'),sets.get(e.dataset.id)));
+  $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('export').hidden=!OWN||!all.length;
+}
+function ask(title,text,ok,val){
+  $('dt').textContent=title;$('dp').textContent=text;$('dp').hidden=!text;$('dok').textContent=ok;
+  $('di').hidden=val==null;$('di').value=val??'';
+  const d=$('dlg');d.returnValue='';d.showModal();if(val!=null)$('di').select();
+  return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='ok'?(val==null?true:$('di').value.trim()||val):null),{once:true}));
+}
+$('di').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('dok').click()}});
+const nextName=()=>{let n=0;for(const m of sets.values()){const x=/^TOEIC ชุดที่ (\d+)$/.exec(m.name);if(x)n=Math.max(n,+x[1])}return'TOEIC ชุดที่ '+(n+1)};
+async function create(name,key=EMPTY){
+  const t=Date.now(),m={id:crypto.randomUUID?.()||t.toString(36)+Math.random().toString(36).slice(2),name,created:t,updated:t,ans:EMPTY,key};
+  sets.set(m.id,m);const s=await open(m.id,true);s.meta=true;touch(s);
+}
+$('new').onclick=async()=>{if(!ready)return;const n=await ask('สร้างชุดใหม่','','สร้าง',nextName());if(n)create(n)};
+$('find').oninput=()=>{shown=40;drawHome()};
+$('more').onclick=()=>{shown+=40;drawHome()};
+$('shelf').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const m=sets.get(b.closest('.card').dataset.id);
+  if(b.dataset.a==='open')open(m.id);
+  if(b.dataset.a==='again'){const n=await ask('ทำชุดนี้ใหม่','ได้กระดาษเปล่าใบใหม่พร้อมเฉลยเดิม ใบเก่ายังอยู่','สร้างใบใหม่',m.name.replace(/ \(รอบ \d+\)$/,'')+' (รอบ '+(+(/\(รอบ (\d+)\)$/.exec(m.name)?.[1]||1)+1)+')');if(n)create(n,m.key)}
+  if(b.dataset.a==='del'&&await ask('ลบ '+m.name,'รอยฝนและเฉลยของชุดนี้จะหายถาวร','ลบชุดนี้')){
+    const s=sessions.get(m.id);if(s){s.gone=true;await s.pump}
+    try{await store.del(m.id);sets.delete(m.id);sessions.delete(m.id);drawHome()}
+    catch{if(s)s.gone=false;$('msg').textContent='ลบไม่สำเร็จ ลองใหม่อีกครั้ง'}
+  }
+};
+
+/* ---------- open a set ---------- */
+const bubbles=(from,n)=>{let s='';for(let r=0;r<n;r++)for(let c=0;c<(from?choices(from+r):4);c++){const x=c*P+P/2,y=r*RH+RH/2;s+=`<circle cx="${x}" cy="${y}" r="19"/><text x="${x}" y="${y+7.500}">${'ABCD'[c]}</text>`}
+  return`<svg viewBox="0 0 ${GW} ${n*RH}" fill="none" stroke="#cf3f63" stroke-width="1.700" aria-hidden="true"><style>text{fill:#d8607d;stroke:none;font:500 21px "IBM Plex Sans Thai",sans-serif;text-anchor:middle}</style>${s}</svg>`};
+function buildSheet(s){
+  const sec=(t,a)=>`<div class="sec"><span>${t}</span><span>${a+1}–${a+100}</span></div><div class="blocks">${Array.from({length:10},(_,i)=>{const b=a/10+i,q=b*10+1;
+    return`<div class="block"><div class="nums">${Array.from({length:10},(_,j)=>`<div id="q${q+j}">${q+j}<small></small></div>`).join('')}</div><div class="strip" data-b="${b}" role="img" aria-label="วงคำตอบข้อ ${q} ถึง ${q+9}">${bubbles(q,10)}</div><div class="tags">${Array.from({length:10},(_,j)=>{const p=PARTS.find(p=>p[1]===q+j);return p?`<div class="new">Part ${p[0]}</div>`:'<div></div>'}).join('')}</div></div>`}).join('')}</div>`;
+  $('sheet').innerHTML=`<div class="formhead"><h2>กระดาษคำตอบ</h2><div>ชุดข้อสอบ<span id="fn"></span></div><div>วันที่สร้าง<span>${fmt(s.m.created)}</span></div></div>`+sec('Listening',0)+sec('Reading',100);
+  $('fn').textContent=s.m.name;
+  $('sheet').querySelectorAll('.strip').forEach(e=>{const f=s.f[e.dataset.b];e._f=f;e.append(f.cv)});
+  for(let q=1;q<=200;q++)flag(s,q);
+}
+function flag(s,q){const a=s.m.ans[q-1];$('q'+q).querySelector('small').textContent=a==='*'?'ฝนซ้ำ':a==='~'?'จางไป':''}
+async function load(s){
+  const c=await store.chunks(s.m.id);
+  for(let i=0;i<20;i++)await unpack(s.f[i],c['b'+i]);
+}
+async function open(id,fresh){
+  let s=sessions.get(id);
+  if(!s||!(s.meta||s.dirty.size||s.pump)){
+    s={m:{...sets.get(id)},f:Array.from({length:20},(_,i)=>Object.assign(new Field(10),{b:i})),dirty:new Set(),meta:false,undo:[],redo:[],loaded:!!fresh};
+    for(const[k,o]of sessions)if(!(o.meta||o.dirty.size||o.pump))sessions.delete(k);
+    sessions.set(id,s);
+  }
+  cur=s;tab='sheet';filter='all';$('name').value=s.m.name;$('home').hidden=true;$('work').hidden=false;
+  buildSheet(s);show();$('pane').scrollTop=0;
+  if(s.loaded){status('');return s}
+  status('กำลังเปิด');$('sheet').style.opacity=.5;
+  try{await load(s);s.loaded=true;if(cur===s){status('');$('sheet').style.opacity=''}}
+  catch{if(cur===s){status('เปิดรอยฝนไม่สำเร็จ แตะเพื่อลองใหม่',()=>open(id))}sessions.delete(id)}
+  return s;
+}
+$('back').onclick=()=>{const s=cur;cur=null;if(s)flush(s);hideTips();$('work').hidden=true;$('home').hidden=false;drawHome()};
+let retry=null;
+function status(t,fn){$('save').textContent=t;retry=fn;$('save').style.cursor=fn?'pointer':''}
+$('save').onclick=()=>retry?.();
+
+/* ---------- saving: one write at a time, only what changed ---------- */
+function touch(s){s.m.updated=Date.now();sets.set(s.m.id,{...s.m});if(cur===s)status('กำลังบันทึก');clearTimeout(s.t);s.t=setTimeout(()=>flush(s),700)}
+function flush(s){
+  clearTimeout(s.t);if(s.pump||!(s.meta||s.dirty.size))return s.pump;
+  return s.pump=(async()=>{
+    await null;
+    try{
+      while(!s.gone&&(s.meta||s.dirty.size)){
+        for(const i of[...s.dirty]){s.dirty.delete(i);s.meta=true;try{await store.chunk(s.m.id,i,await pack(s.f[i]))}catch(e){s.dirty.add(i);throw e}}
+        s.meta=false;try{await store.put({...s.m})}catch(e){s.meta=true;throw e}
+      }
+      if(cur===s)status(store.cloud?'บันทึกแล้ว':'บันทึกในเครื่องนี้');
+    }catch(e){
+      if(cur===s)status(e?.code==='quota_exceeded'?'พื้นที่เต็ม ลบชุดเก่าก่อน':'ยังบันทึกไม่ได้ แตะเพื่อลองใหม่',()=>flush(s));
+      if(e?.code!=='quota_exceeded')s.t=setTimeout(()=>flush(s),8000);
+    }finally{s.pump=null}
+  })();
+}
+addEventListener('visibilitychange',()=>{if(document.hidden)for(const s of sessions.values())flush(s)});
+addEventListener('pagehide',()=>{for(const s of sessions.values())flush(s)});
+
+/* ---------- pencil and eraser input ---------- */
+const pts=new Map();let stroke=null,pan=null,penAt=0,fling=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+function hideTips(){$('loupe').hidden=true;$('rub').hidden=true}
+const at=(el,e)=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)/r.width*GW,(e.clientY-r.top)/r.width*GW]};
+function keep(st,y,R){for(let r=Math.max(0,Math.floor((y-R)/RH));r<=Math.min(st.f.rows-1,Math.floor((y+R)/RH));r++)if(!st.was.has(r))st.was.set(r,st.f.row(r))}
+function draw(st,e){
+  const[x,y]=at(st.el,e),f=st.f,pr=e.pointerType==='pen'?clamp(e.pressure*1.25,.08):.55;
+  const lo=Math.min(y,st.y),hi=Math.max(y,st.y);for(let k=lo;k<hi+RH;k+=RH)keep(st,Math.min(k,hi),22);
+  let R;
+  if(st.tool==='pencil')R=f.pencil(st.x,st.y,x,y,pr);
+  else{const[r,l]=f.erase(st.x,st.y,x,y,pr);R=r;st.lift+=l;if(st.lift>9){st.lift=0;crumb(st.el,e)}}
+  if(R)f.render(Math.min(x,st.x)-R,lo-R,Math.max(x,st.x)+R,hi+R);
+  st.x=x;st.y=y;
+}
+function crumb(el,e){
+  if(reduce.matches||el.querySelectorAll('.crumb').length>14)return;
+  const r=el.getBoundingClientRect(),c=document.createElement('i');c.className='crumb';
+  c.style.cssText=`left:${e.clientX-r.left+(Math.random()-.5)*18}px;top:${e.clientY-r.top+6}px;--x:${(Math.random()-.5)*30}px`;
+  c.onanimationend=()=>c.remove();el.append(c);
+}
+function tips(el,e){
+  const u=el.getBoundingClientRect().width/GW;
+  if(tool==='eraser'){const w=ER*2*u;$('rub').hidden=false;Object.assign($('rub').style,{width:w+'px',height:w+'px',transform:`translate(${e.clientX-w/2}px,${e.clientY-w/2}px)`})}else $('rub').hidden=true;
+  const L=$('loupe');if(e.pointerType!=='touch'||!stroke){L.hidden=true;return}
+  // a finger hides the bubble, so show it enlarged above the finger
+  const[x,y]=at(el,e),c=L.getContext('2d'),z=264/76,f=el._f;c.fillStyle='#fffefd';c.fillRect(0,0,264,264);
+  c.save();c.scale(z,z);c.translate(38-x,38-y);c.strokeStyle='#cf3f63';c.fillStyle='#d8607d';c.lineWidth=1.7;c.font='500 21px "IBM Plex Sans Thai",sans-serif';c.textAlign='center';
+  for(let r=Math.max(0,Math.floor((y-60)/RH));r<Math.min(f.rows,(y+60)/RH);r++)for(let k=0;k<(f.b==null?4:choices(f.b*10+r+1));k++){const X=k*P+30,Y=r*RH+28;c.beginPath();c.arc(X,Y,19,0,7);c.stroke();c.fillText('ABCD'[k],X,Y+7.5)}
+  c.drawImage(f.cv,0,0,GW,f.h);c.restore();
+  c.strokeStyle='#32101b';c.lineWidth=2;c.beginPath();c.arc(132,132,(tool==='eraser'?ER:3.4)*z,0,7);c.stroke();
+  const top=e.clientY-190<4?e.clientY+60:e.clientY-190;
+  L.hidden=false;L.style.transform=`translate(${clamp(e.clientX-66,4,innerWidth-136)}px,${top}px)`;
+}
+function cancel(){if(!stroke)return;for(const[r,v]of stroke.was)stroke.f.put(r,v);stroke.f.render();stroke=null;hideTips()}
+function finish(){
+  const st=stroke;stroke=null;$('loupe').hidden=true;if(!st)return;
+  if(st.s){st.s.undo.push({f:st.f,was:st.was});if(st.s.undo.length>40)st.s.undo.shift();st.s.redo=[];changed(st.s,st.f,st.was.keys())}else padRead();
+}
+function changed(s,f,rows){
+  const a=[...s.m.ans];for(const r of rows){const q=f.b*10+r+1;a[q-1]=read(f,r,choices(q));s.m.ans=a.join('');if(cur===s)flag(s,q)}
+  s.dirty.add(f.b);touch(s);tally();
+}
+const midY=()=>{let t=0;for(const p of pts.values())t+=p.y;return t/pts.size};
+function down(e){
+  const el=e.target.closest?.('.strip');
+  if(e.pointerType==='pen')penAt=Date.now();
+  if(e.pointerType==='mouse'&&e.button)return;
+  if(!el)return;
+  cancelAnimationFrame(fling);
+  if(e.pointerType==='touch'){
+    pts.set(e.pointerId,{y:e.clientY});
+    // two fingers scroll; once a stylus is in use, one finger scrolls too
+    if(pts.size>1||(penAt&&el._f.b!=null)){if(stroke?.type==='touch')cancel();pan={y:midY(),v:0,t:performance.now()};el.setPointerCapture(e.pointerId);return}
+  }
+  if(stroke||(el._f.b!=null&&!cur?.loaded))return;
+  e.preventDefault();el.setPointerCapture(e.pointerId);
+  const[x,y]=at(el,e);stroke={el,f:el._f,s:el._f.b!=null?cur:null,x,y,tool,id:e.pointerId,type:e.pointerType,was:new Map(),lift:0};
+  draw(stroke,e);tips(el,e);
+}
+function move(e){
+  if(pts.has(e.pointerId)){
+    pts.get(e.pointerId).y=e.clientY;
+    if(pan){const y=midY(),t=performance.now(),dy=pan.y-y;$('pane').scrollTop+=dy;pan.v=.7*pan.v+.3*dy/Math.max(1,t-pan.t);pan.y=y;pan.t=t;return}
+  }
+  if(stroke?.id===e.pointerId){const l=e.getCoalescedEvents?.();for(const p of l?.length?l:[e])draw(stroke,p);tips(stroke.el,e)}
+  else if(e.pointerType==='mouse'){const el=e.target.closest?.('.strip');el?tips(el,e):hideTips()}
+}
+function up(e){
+  if(pts.delete(e.pointerId)&&pan){
+    if(pts.size)pan.y=midY();
+    else{let v=pan.v*16;pan=null;const go=()=>{v*=.95;$('pane').scrollTop+=v;if(Math.abs(v)>.4)fling=requestAnimationFrame(go)};if(Math.abs(v)>1&&!reduce.matches)go()}
+    return;
+  }
+  if(stroke?.id===e.pointerId){finish();if(e.pointerType!=='mouse')hideTips()}
+}
+addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+document.addEventListener('mouseleave',hideTips);
+for(const t of['touchstart','touchmove'])document.addEventListener(t,e=>{if(e.target.closest?.('.strip')&&e.cancelable)e.preventDefault()},{passive:false});
+
+function setTool(t){
+  tool=t;for(const[i,k]of[['pencil','pencil'],['eraser','eraser'],['padp','pencil'],['pade','eraser']])$(i).setAttribute('aria-pressed',k===t);
+  document.querySelectorAll('.strip').forEach(e=>e.classList.toggle('er',t==='eraser'));hideTips();
+}
+$('pencil').onclick=$('padp').onclick=()=>setTool('pencil');
+$('eraser').onclick=$('pade').onclick=()=>setTool('eraser');
+function step(a,b){
+  const s=cur,u=s?.[a].pop();if(!u||stroke)return;
+  const now=new Map();for(const[r,v]of u.was){now.set(r,u.f.row(r));u.f.put(r,v)}
+  u.f.render();s[b].push({f:u.f,was:now});changed(s,u.f,now.keys());
+}
+$('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');
+addEventListener('keydown',e=>{
+  if(!cur||tab!=='sheet'||e.target.matches('input,textarea')||$('dlg').open)return;
+  const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?step('redo','undo'):step('undo','redo')}
+  else if((e.metaKey||e.ctrlKey)&&k==='y'){e.preventDefault();step('redo','undo')}
+  else if(!e.metaKey&&!e.ctrlKey){if(k==='p')setTool('pencil');if(k==='e')setTool('eraser')}
+});
+function resize(n){
+  const p=$('pane'),top=p.getBoundingClientRect().top;let q=null;
+  if(cur)for(let i=1;i<=200;i++){if($('q'+i).getBoundingClientRect().bottom>top+4){q=i;break}}
+  const was=q&&$('q'+q).getBoundingClientRect().top;
+  size=clamp(n,24,56);$('sheet').style.setProperty('--u',size/40+'px');$('minus').disabled=size<=24;$('plus').disabled=size>=56;
+  if(q&&p.scrollTop)p.scrollTop+=$('q'+q).getBoundingClientRect().top-was;
+  try{localStorage.setItem('size',size)}catch{}
+}
+$('minus').onclick=()=>resize(size-4);$('plus').onclick=()=>resize(size+4);
+function tally(){
+  if(!cur)return;const w=[...cur.m.ans].filter(c=>c==='*'||c==='~').length;
+  $('count').textContent=done(cur.m.ans)+'/200'+'';if(w){const x=document.createElement('span');x.textContent='เช็ก '+w;$('count').append(' ',x)}$('count').setAttribute('aria-label',`ฝนแล้ว ${done(cur.m.ans)} จาก 200 ข้อ ควรเช็ก ${w} ข้อ`);
+  $('undo').disabled=!cur.undo.length;$('redo').disabled=!cur.redo.length;
+}
+let lastJump=0;
+$('count').onclick=()=>{const a=cur.m.ans,find=(re,f)=>{for(let q=f;q<=200;q++)if(re.test(a[q-1]))return q};
+  const re=/[*~]/.test(a)?/[*~]/:/-/;const q=find(re,lastJump+1)||find(re,1);if(q){lastJump=q;goto(q)}};
+function goto(q){
+  if(tab!=='sheet'){tab='sheet';show()}
+  const e=$('q'+q);e.scrollIntoView({block:'center'});document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),1800);
+}
+
+/* ---------- tabs ---------- */
+$('jump').innerHTML=PARTS.map(p=>`<button data-q="${p[1]}">Part ${p[0]} <span class="small">${p[1]}–${p[2]}</span></button>`).join('');
+$('jump').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;$((tab==='key'?'k':'q')+q).scrollIntoView({block:'start'})};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;show();$('pane').scrollTop=0}};
+function show(){
+  for(const t of['sheet','key','result'])$(t).hidden=t!==tab;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  $('tools').hidden=tab!=='sheet';$('jump').hidden=tab==='result';hideTips();
+  if(tab==='sheet'){resize(size);setTool(tool);tally()}
+  if(tab==='key')drawKey();
+  if(tab==='result')drawResult();
+}
+$('name').onchange=()=>{const n=$('name').value.trim();if(!n){$('name').value=cur.m.name;return}cur.m.name=n;$('fn').textContent=n;cur.meta=true;touch(cur)};
+
+/* ---------- answer key ---------- */
+function parseKey(text,from){
+  const out={},bad=[],put=(q,c)=>{c=c.toUpperCase();if(q<1||q>200||c==='?')return;if(c==='D'&&choices(q)===3)bad.push(q);else out[q]=c};
+  const t=text.replace(/[Ａ-Ｄ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  if(/\d/.test(t)){
+    const re=/\b(\d{1,3})(?:\s*[-–]\s*\d{1,3})?\s*[.):=\-–]?\s*\(?\s*([A-D?](?:[\s,]*[A-D?])*)(?![A-Za-z])/gi;let m;
+    while(m=re.exec(t)){let q=+m[1];for(const c of m[2].replace(/[\s,]/g,''))put(q++,c)}
+  }else{let q=from;for(const w of t.split(/[\s,()./|]+/))if(/^[A-D?]+$/i.test(w))for(const c of w)put(q++,c)}
+  return{out,bad};
+}
+function drawKey(){
+  const n=[...cur.m.key].filter(c=>c!=='-').length;
+  $('key').innerHTML=`<section class="panel"><h2>วางเฉลยทั้งชุด</h2><textarea id="paste" rows="4" placeholder="1. A  2. C  3. B  หรือ ABCDABCD" autocapitalize="characters" spellcheck="false" aria-label="ข้อความเฉลย"></textarea>
+  <div class="row"><label class="row" style="flex-wrap:nowrap">ถ้าไม่มีเลขข้อ เริ่มที่ข้อ <input id="from" type="number" min="1" max="200" value="1" inputmode="numeric" style="width:84px"></label><button class="main" id="apply" disabled>ใส่เฉลย</button></div><p id="pre" class="small" role="status">ใส่ทีละช่วงได้ ข้อที่ไม่ได้วางจะคงเฉลยเดิม</p></section>
+  <div class="row" style="margin-bottom:14px"><h2 class="grow">เฉลย <span id="kn">${n}</span> จาก 200 ข้อ</h2><button id="wipe"${n?'':' disabled'}>ล้างเฉลย</button></div>
+  <div class="keys">${Array.from({length:20},(_,b)=>`<div>${Array.from({length:10},(_,i)=>{const q=b*10+i+1;return`<div class="k" id="k${q}" role="group" aria-label="ข้อ ${q}"><b>${q}</b>${[...'ABCD'].slice(0,choices(q)).map(c=>`<button data-q="${q}" data-c="${c}" aria-pressed="${cur.m.key[q-1]===c}">${c}</button>`).join('')}</div>`}).join('')}</div>`).join('')}</div>`;
+}
+function setKey(o){const a=[...cur.m.key];for(const q in o)a[q-1]=o[q];cur.m.key=a.join('');cur.meta=true;touch(cur)}
+$('key').addEventListener('input',()=>{
+  const{out,bad}=parseKey($('paste').value,clamp(+$('from').value||1,1,200)),q=Object.keys(out).map(Number);
+  $('apply').disabled=!q.length;
+  $('pre').textContent=(q.length?`อ่านได้ ${q.length} ข้อ ตั้งแต่ข้อ ${Math.min(...q)} ถึง ${Math.max(...q)}`:$('paste').value.trim()?'ยังอ่านเฉลยจากข้อความนี้ไม่ได้':'ใส่ทีละช่วงได้ ข้อที่ไม่ได้วางจะคงเฉลยเดิม')+(bad.length?` ข้ามข้อ ${bad.slice(0,6).join(', ')} เพราะ Part 2 ไม่มีตัวเลือก D`:'');
+});
+$('key').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){const q=b.dataset.q,on=cur.m.key[q-1]===b.dataset.c;setKey({[q]:on?'-':b.dataset.c});
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!on&&x===b));const n=[...cur.m.key].filter(c=>c!=='-').length;$('kn').textContent=n;$('wipe').disabled=!n}
+  if(b.id==='apply'){const{out}=parseKey($('paste').value,clamp(+$('from').value||1,1,200));setKey(out);drawKey();$('pre').textContent=`ใส่เฉลยแล้ว ${Object.keys(out).length} ข้อ`}
+  if(b.id==='wipe'&&await ask('ล้างเฉลยทั้งชุด','รอยฝนบนกระดาษคำตอบยังอยู่เหมือนเดิม','ล้างเฉลย')){cur.m.key=EMPTY;cur.meta=true;touch(cur);drawKey()}
+});
+
+/* ---------- result ---------- */
+function drawResult(){
+  const m=cur.m,g=grade(m);
+  if(!g.n){$('result').innerHTML=`<section class="panel"><h2>ยังไม่มีเฉลยในชุดนี้</h2><p>ฝนแล้ว ${done(m.ans)} จาก 200 ข้อ ใส่เฉลยก่อนแล้วคะแนนจะขึ้นที่นี่</p><div><button class="main" data-go="key">ใส่เฉลย</button></div></section>`;return}
+  const L=grade(m,1,100),R=grade(m,101,200),dbl=[...m.ans].filter((c,i)=>c==='*'&&m.key[i]!=='-').length;
+  const kind=q=>{const k=m.key[q-1],a=m.ans[q-1];return k==='-'?null:a===k?'ok':a==='-'||a==='~'?'none':'no'};
+  const list=Array.from({length:200},(_,i)=>i+1).filter(q=>kind(q)&&(filter==='all'||kind(q)===filter));
+  const say={'-':'ว่าง','~':'จาง','*':'ซ้ำ'};
+  $('result').innerHTML=`<section class="panel"><p><span class="big">${g.ok}</span> จาก ${g.n} ข้อที่มีเฉลย</p><p>Listening ${L.ok}/${L.n} · Reading ${R.ok}/${R.n}</p><p class="small">ผิด ${g.no} ข้อ${dbl?` (ฝนซ้ำ ${dbl})`:''} · ไม่ได้ตอบหรือจางเกินอ่าน ${g.none} ข้อ</p>
+  <div class="bars">${PARTS.map(p=>{const r=grade(m,p[1],p[2]);return r.n?`<div><span>Part ${p[0]}</span><i style="--w:${r.ok/r.n*100}%"></i><span>${r.ok}/${r.n}</span></div>`:''}).join('')}</div></section>
+  <div class="row" style="margin-bottom:12px">${[['all','ทั้งหมด'],['no','ผิด'],['none','ไม่ได้ตอบ']].map(([k,t])=>`<button data-f="${k}" ${filter===k?'class="main"':''} aria-pressed="${filter===k}">${t}</button>`).join('')}</div>
+  <div class="res">${list.map(q=>{const a=m.ans[q-1],k=kind(q);return`<button class="${k}" data-q="${q}"><span>${q}</span><b>${k==='ok'?'✓':'✗'}</b><span style="grid-column:1/-1">${say[a]||a}${k==='ok'?'':' → '+m.key[q-1]}</span></button>`}).join('')||'<p>ไม่มีข้อในกลุ่มนี้</p>'}</div>`;
+}
+$('result').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){tab='key';show()}if(b.dataset.f){filter=b.dataset.f;drawResult()}if(b.dataset.q)goto(+b.dataset.q)};
+
+/* ---------- practice pad ---------- */
+const pad=new Field(1);$('pad').innerHTML=`<div class="strip" style="--n:1;width:calc(var(--u)*240)" role="img" aria-label="แถวทดลองฝน">${bubbles(0,1)}</div>`;
+{const e=$('pad').firstChild;e._f=pad;e.append(pad.cv)}
+function padRead(){const a=read(pad,0,4);$('padr').textContent=a==='*'?'ฝนมากกว่าหนึ่งวง':a==='~'?'ยังจางเกินกว่าจะอ่านได้':a==='-'?'ยังไม่มีคำตอบ':'อ่านได้เป็นข้อ '+a}
+
+/* ---------- backup file ---------- */
+async function backup(){
+  await Promise.all([...sessions.values()].map(flush));
+  const out={app:'toeic-sheet',v:1,saved:Date.now(),sets:[]};
+  for(const m of sets.values())out.sets.push({m,g:await store.chunks(m.id)});
+  return out;
+}
+// returns [added or updated, skipped]; a set already here is replaced only by a newer copy
+async function restore(o){
+  if(o?.app!=='toeic-sheet'||!Array.isArray(o.sets))throw Error('format');
+  let n=0,skip=0;
+  for(const x of o.sets){
+    const a=x?.m,g=x?.g||{};
+    if(!a||!/^[\w-]{6,60}$/.test(a.id)||typeof a.name!=='string'||!/^[A-D*~-]{200}$/.test(a.ans)||!/^[A-D-]{200}$/.test(a.key)||!(a.updated>0)||!(a.created>0)){skip++;continue}
+    if(sets.get(a.id)?.updated>=a.updated){skip++;continue}
+    const m={id:a.id,name:a.name.slice(0,80),created:+a.created,updated:+a.updated,ans:a.ans,key:a.key};
+    const ok=[];for(let i=0;i<20;i++){const z=g['b'+i];if(z==null){ok.push('');continue}if(typeof z!=='string'||z.length>250000||!/^[zr][A-Za-z0-9+/=]+$/.test(z))break;ok.push(z)}
+    if(ok.length<20){skip++;continue}
+    for(let i=0;i<20;i++)if(ok[i]||sets.has(m.id))await store.chunk(m.id,i,ok[i]);
+    await store.put(m);sets.set(m.id,m);sessions.delete(m.id);n++;
+  }
+  return[n,skip];
+}
+$('export').onclick=async()=>{
+  $('fmsg').textContent='กำลังเตรียมไฟล์';
+  try{
+    const o=await backup(),d=new Date(),name=`toeic-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    const f=new File([JSON.stringify(o)],name,{type:'application/json'});$('fmsg').textContent='';
+    if(!await ask('ไฟล์สำรองพร้อมแล้ว',`${o.sets.length} ชุด รวมรอยฝนและเฉลย เก็บไว้ในแอป Files หรือ iCloud Drive`,'บันทึกไฟล์'))return;
+    if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    $('fmsg').textContent='สร้างไฟล์สำรองแล้ว';
+  }catch(e){$('fmsg').textContent=e?.name==='AbortError'?'ยังไม่ได้บันทึกไฟล์':'สร้างไฟล์สำรองไม่สำเร็จ ลองใหม่อีกครั้ง'}
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;$('fmsg').textContent='กำลังนำเข้า';
+  try{const[n,k]=await restore(JSON.parse(await f.text()));$('fmsg').textContent=`นำเข้าแล้ว ${n} ชุด`+(k?` ข้าม ${k} ชุดที่มีอยู่แล้วหรืออ่านไม่ได้`:'')}
+  catch(e){$('fmsg').textContent=e instanceof SyntaxError||e.message==='format'?'ไฟล์นี้ไม่ใช่ไฟล์สำรองของกระดาษคำตอบ':'นำเข้าไม่สำเร็จ พื้นที่อาจเต็ม'}
+  $('file').value='';drawHome();
+};
+
+/* ---------- start ---------- */
+const slow=setTimeout(()=>{if(!ready)$('msg').textContent='ยังเชื่อมต่อที่เก็บข้อมูลไม่ได้ กำลังลองต่อ'},10000);
+function listen(){
+  store.watch((l,cached)=>{
+    if(cached&&!l.length)return;
+    const ids=new Set(l.map(m=>m.id));
+    for(const m of l){
+      const s=sessions.get(m.id),busy=s&&(s.meta||s.dirty.size||s.pump);
+      if(busy)continue;
+      if(s&&m.updated>s.m.updated){ // changed on another device
+        if(cur===s&&!stroke){s.m={...m};load(s).then(()=>{if(cur===s){s.undo=[];s.redo=[];for(let q=1;q<=200;q++)flag(s,q);$('name').value=m.name;$('fn').textContent=m.name;if(!(tab==='key'&&$('paste').value))show()}},()=>{})}
+        else if(cur!==s)sessions.delete(m.id);
+      }
+      if(!s||m.updated>=s.m.updated)sets.set(m.id,m);
+    }
+    if(!cached){for(const id of[...sets.keys()])if(!ids.has(id)&&!sessions.has(id))sets.delete(id);ready=true;clearTimeout(slow)}
+    if(!cur&&!$('dlg').open)drawHome();
+  },()=>{clearTimeout(slow);$('msg').innerHTML='<span class="note">การเชื่อมต่อที่เก็บข้อมูลหลุด ปิดแล้วเปิดหน้านี้ใหม่</span>'});
+}
+async function boot(state){
+  let db=null,uid=null,loc=null;
+  try{if(window.claude?.use){db=await claude.use('db');const u=db&&await claude.use('user');uid=u&&await u.id()}}catch{}
+  try{loc=await local()}catch{}
+  if(db&&uid){
+    store=cloud(db,uid);listen();
+    // anything made while offline from the cloud moves up
+    try{for(const m of await loc.list()){const c=await loc.chunks(m.id);for(const k in c)await store.chunk(m.id,k.slice(1),c[k]);await store.put(m);await loc.del(m.id)}}catch{}
+  }else if(loc){store=loc;listen();navigator.storage?.persist?.().catch(()=>{});
+    const web=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+    $('msg').insertAdjacentHTML('afterend',OWN&&!web&&isSecureContext&&navigator.maxTouchPoints>1&&navigator.standalone===false?'<p class="note">ก่อนเริ่มทำข้อสอบ แตะปุ่มแชร์แล้วเลือก Add to Home Screen จากนั้นเปิดจากไอคอนบนหน้าจอโฮม ชุดที่ทำไว้ใน Safari จะไม่ตามไปเอง</p>':'<p class="small">บันทึกไว้ในเครื่องนี้เท่านั้น ควรสำรองเป็นระยะ</p>')}
+  else{clearTimeout(slow);$('msg').innerHTML='<span class="note">เปิดที่เก็บข้อมูลไม่ได้ ลงชื่อเข้าใช้ Claude แล้วเปิดหน้านี้ใหม่</span>';return}
+  if(state?.id){const t=setInterval(()=>{if(ready){clearInterval(t);if(!cur&&sets.has(state.id))open(state.id).then(()=>{tab=state.tab||'sheet';show()})}},200);setTimeout(()=>clearInterval(t),15000)}
+}
+resize(size);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({id:cur?.m.id,tab}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__t={backup,restore,Field,read,pack,unpack,parseKey,get cur(){return cur}};
+}
+</script>
+</body>
+</html>
