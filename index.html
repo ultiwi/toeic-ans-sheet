@@ -102,8 +102,17 @@ input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);bo
 .real .formhead div{display:flex;gap:8px;align-items:center;padding:1px 8px;flex:1 1 60px}
 .real .formhead div span{min-height:0;font-size:14px}
 .real .sec{margin:12px 0 5px;padding:1px 8px;font-size:13px;line-height:1.5}
-.real .blocks{grid-template-columns:repeat(10,calc(var(--mm)*20));gap:0}
-.real .block{grid-template-columns:calc(var(--mm)*4.6) calc(var(--mm)*15.4)}
+.real .blocks{grid-template-columns:repeat(10,max-content);gap:0}
+.real .block{grid-template-columns:var(--num) calc(var(--cx)*240)}
+.port{width:calc(var(--mm)*155.6);padding-inline:calc(var(--mm)*1.1)}
+.port .two{display:flex;justify-content:space-between}
+.port .blocks{grid-template-columns:repeat(4,max-content)}
+.port .block{position:relative}
+.port .block::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 calc(var(--cy)*280 - 1px),#e9a9b8 calc(var(--cy)*280 - 1px) calc(var(--cy)*280))}
+.port .parts{font-size:12px;color:#a72649;margin:0 0 5px;white-space:nowrap;letter-spacing:-.01em}
+.port .sec{margin-bottom:3px}
+.how{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-top:8px;font-size:14px;color:#a72649}
+.how span{display:flex;gap:5px;align-items:center}
 .real .block:nth-child(even){background:#fbeef1}
 .real .tags,.real .nums small{display:none}
 .real .nums div{font-size:calc(var(--mm)*2);font-weight:500;padding-right:2px;border-left:0;background:none;letter-spacing:-.02em}
@@ -122,6 +131,9 @@ input,textarea,select{width:100%;min-height:44px;border:1px solid var(--line);bo
 .k [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .shut{grid-column:2/5;color:var(--soft);font-size:14px;min-height:44px;display:flex;align-items:center}
 .k .fix{border-radius:10px;font-size:14px}
+.ests{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ests div{display:grid;align-content:start}.ests b{font-size:34px;line-height:1.2}.mid{font-size:34px;font-weight:700}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+#tb[open]{display:grid;gap:10px}
 .panel{background:var(--bar);border-radius:12px;padding:16px;margin-bottom:20px;display:grid;gap:12px}
 .big{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1}
 .bars{display:grid;gap:10px}
@@ -192,7 +204,7 @@ dialog form{display:grid;gap:14px}
 <dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><p id="dp"></p><input id="di" maxlength="80" aria-label="ชื่อชุด"><div class="row" style="justify-content:flex-end"><button value="" formnovalidate>ยกเลิก</button><button class="main" value="ok" id="dok"></button></div></form></dialog>
 
 <dialog id="cal"><form method="dialog"><h2>ขนาดกระดาษ</h2>
-  <div><label><input type="radio" name="mode" id="mreal" value="real">ขนาดจริง (A4)</label><label><input type="radio" name="mode" id="mbig" value="big">แบบใหญ่ ปรับขนาดได้</label></div>
+  <div><label><input type="radio" name="mode" id="mport" value="port">แนวตั้งแบบไทย วงขนาดจริง</label><label><input type="radio" name="mode" id="mland" value="land">แนวนอน วงขนาดจริง</label><label><input type="radio" name="mode" id="mbig" value="big">แบบใหญ่ ปรับขนาดได้</label></div>
   <label><input type="checkbox" id="nof">ใช้นิ้วเลื่อนอย่างเดียว ให้ Apple Pencil เป็นคนฝน</label>
   <div id="calbox"><p>วางบัตร ATM ทาบกรอบนี้ ถ้าไม่พอดีให้เลื่อนปรับ</p><div style="overflow-x:auto;padding:10px 0"><div id="card">บัตรกว้าง 85.6 มม.<br>สูง 54.0 มม.</div></div>
   <div class="row" style="flex-wrap:nowrap"><button type="button" id="cm" aria-label="เล็กลงนิดหนึ่ง">−</button><input type="range" id="cr" min="3" max="8" step="0.01" aria-label="ปรับขนาดกรอบ"><button type="button" id="cp" aria-label="ใหญ่ขึ้นนิดหนึ่ง">+</button></div>
@@ -221,9 +233,11 @@ const grain=new Float32Array(GT*GT);
     grain[y*GT+x]=clamp(.35*a[y*GT+x]+.65*((b/9-.5)*2.4+.5));
   }
 }
+/* One field holds five questions, so 10-row and 25-row columns are both stacks of whole fields.
+   Saved pieces stay ten questions each (two fields), the same format since version 1. */
 class Field{
-  constructor(rows){
-    this.rows=rows;this.h=rows*RH;
+  constructor(rows,q0=0){
+    this.rows=rows;this.q0=q0;this.gy=q0%10===6?rows*RH*2:0;this.h=rows*RH;
     this.d=new Float32Array(GW*this.h);this.s=new Float32Array(GW*this.h);
     this.cv=document.createElement('canvas');this.cv.width=GW*2;this.cv.height=this.h*2;
     this.cx=this.cv.getContext('2d');
@@ -240,7 +254,7 @@ class Field{
         const w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
         const D=d[a]*w0+d[b]*w1+d[c]*w2+d[e]*w3,S=s[a]*w0+s[b]*w1+s[c]*w2+s[e]*w3;
         if(D<.004&&S<.004)continue;
-        const g=grain[(Y&255)*GT+(X&255)];
+        const g=grain[((Y+this.gy)&255)*GT+(X&255)];
         const al=clamp(D*1.8-g*.8)*(.55+.37*D),st=S*(.6+.45*(1-g)),t=1-(1-al)*(1-st),sh=46+g*22*D;
         const k=(py*w+px)*4;o[k]=sh;o[k+1]=sh+1;o[k+2]=sh+7;o[k+3]=t*255;
       }
@@ -302,21 +316,26 @@ function read(f,row,n){
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
-async function pack(f){
-  const n=f.d.length,u=new Uint8Array(n);
-  for(let i=0;i<n;i+=2){
-    u[i>>1]=Math.round(f.d[i]*15)<<4|Math.round(f.d[i+1]*15);
-    u[(n+i)>>1]=Math.round(f.s[i]/SM*15)<<4|Math.round(f.s[i+1]/SM*15);
+async function pack(fs){
+  const n=fs.reduce((t,f)=>t+f.d.length,0),u=new Uint8Array(n);let o=0;
+  for(const f of fs){
+    for(let i=0;i<f.d.length;i+=2){
+      u[(o+i)>>1]=Math.round(f.d[i]*15)<<4|Math.round(f.d[i+1]*15);
+      u[(n+o+i)>>1]=Math.round(f.s[i]/SM*15)<<4|Math.round(f.s[i+1]/SM*15);
+    }
+    o+=f.d.length;
   }
   if(!u.some(x=>x))return'';
   return self.CompressionStream?'z'+b64(await pipe(u,new CompressionStream('deflate'))):'r'+b64(u);
 }
-async function unpack(f,t){
-  f.d.fill(0);f.s.fill(0);
-  if(t){let u=unb(t.slice(1));if(t[0]==='z')u=await pipe(u,new DecompressionStream('deflate'));
-    const n=f.d.length;
-    for(let i=0;i<n;i+=2){const a=u[i>>1],b=u[(n+i)>>1];f.d[i]=(a>>4)/15;f.d[i+1]=(a&15)/15;f.s[i]=(b>>4)/15*SM;f.s[i+1]=(b&15)/15*SM}}
-  f.render();
+async function unpack(fs,t){
+  let u=null;if(t){u=unb(t.slice(1));if(t[0]==='z')u=await pipe(u,new DecompressionStream('deflate'))}
+  const n=fs.reduce((t,f)=>t+f.d.length,0);let o=0;
+  for(const f of fs){
+    f.d.fill(0);f.s.fill(0);
+    if(u)for(let i=0;i<f.d.length;i+=2){const a=u[(o+i)>>1],b=u[(n+o+i)>>1];f.d[i]=(a>>4)/15;f.d[i+1]=(a&15)/15;f.s[i]=(b>>4)/15*SM;f.s[i+1]=(b&15)/15*SM}
+    f.render();o+=f.d.length;
+  }
 }
 
 /* ---------- storage: private cloud rows, or this browser if there is no cloud ---------- */
@@ -344,7 +363,7 @@ async function local(){
 /* ---------- state ---------- */
 const OWN=!window.claude; // opened outside Claude: this browser is the only copy
 let store=null,ready=false,cur=null,tab='sheet',tool='pencil',shown=40,filter='all';
-const VER=4; // raise on every release; the first page announces the change
+const VER=5; // raise on every release; the first page announces the change
 /* m.sent: time the paper was handed in. Until then the key and every score stay hidden. */
 const hasKey=m=>/[A-D]/.test(m.key),sealed=m=>!m.sent;
 let seen=new Set(); // key entries typed during this visit to the key tab; everything else is masked
@@ -355,7 +374,11 @@ if(!size)size=innerWidth<600?36:32;
 const pad2=navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)>=700;
 const MM0=pad2?(Math.min(screen.width,screen.height)===744?163:132)/25.4:96/25.4;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-let mm=+get('mm')||MM0,mode=get('mode')||(pad2?'real':'big'),nof=get('nof');
+let mm=+get('mm')||MM0,mode=get('mode'),nof=get('nof');
+if(!['port','land','big'].includes(mode))mode=mode==='real'||pad2?'port':'big'; // version 4 saved 'real'
+const trueSize=()=>mode!=='big';
+// millimetres: question number, four choices, one row
+const GEO={port:[4.3,14.7,4.5],land:[4.6,15.4,4.5]};
 
 /* ---------- drawer ---------- */
 const fmt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
@@ -377,7 +400,7 @@ function drawHome(){
   $('find').hidden=all.length<4;
   $('try').hidden=!ready||all.length>0;
   if(ready)$('msg').textContent=all.length?(t&&!l.length?'ไม่พบชุดที่ชื่อตรงกับคำค้น':all.length+' ชุด'):'ยังไม่มีชุดกระดาษคำตอบ สร้างได้ไม่จำกัดจำนวนชุด';
-  $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=m.sent?grade(m):{n:0};return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p>${!m.sent&&hasKey(m)?'<p class="small">เฉลยปิดอยู่</p>':''}<div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
+  $('shelf').innerHTML=l.slice(0,shown).map(m=>{const g=m.sent?grade(m):{n:0};return`<article class="card" data-id="${esc(m.id)}"><button class="open" data-a="open" aria-label="เปิด ${esc(m.name)}"><canvas></canvas></button><div><h2>${esc(m.name)}</h2><p class="small">${fmt(m.created)}</p><p>${g.n?`<b>${g.ok}</b> จาก ${g.n} ข้อ${toeic(m).all?` · ประมาณ ${toeic(m).all.v} คะแนน`:''}`:`ฝนแล้ว ${done(m.ans)} จาก 200`}</p>${!m.sent&&hasKey(m)?'<p class="small">เฉลยปิดอยู่</p>':''}<div class="row"><button data-a="again">ทำใหม่</button><button data-a="del">ลบชุด</button></div></div></article>`}).join('');
   $('shelf').querySelectorAll('.card').forEach(e=>thumb(e.querySelector('canvas'),sets.get(e.dataset.id)));
   $('more').hidden=l.length<=shown;$('files').hidden=!ready;$('export').hidden=!OWN||!all.length;
 }
@@ -389,8 +412,8 @@ function ask(title,text,ok,val){
 }
 $('di').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('dok').click()}});
 const nextName=()=>{let n=0;for(const m of sets.values()){const x=/^TOEIC ชุดที่ (\d+)$/.exec(m.name);if(x)n=Math.max(n,+x[1])}return'TOEIC ชุดที่ '+(n+1)};
-async function create(name,key=EMPTY){
-  const t=Date.now(),m={id:crypto.randomUUID?.()||t.toString(36)+Math.random().toString(36).slice(2),name,created:t,updated:t,ans:EMPTY,key};
+async function create(name,key=EMPTY,tbl){
+  const t=Date.now(),m={id:crypto.randomUUID?.()||t.toString(36)+Math.random().toString(36).slice(2),name,created:t,updated:t,ans:EMPTY,key,...(tbl?{tbl}:{})};
   sets.set(m.id,m);const s=await open(m.id,true);s.meta=true;touch(s);
 }
 $('new').onclick=async()=>{if(!ready)return;const n=await ask('สร้างชุดใหม่','','สร้าง',nextName());if(n)create(n)};
@@ -399,7 +422,7 @@ $('more').onclick=()=>{shown+=40;drawHome()};
 $('shelf').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const m=sets.get(b.closest('.card').dataset.id);
   if(b.dataset.a==='open')open(m.id);
-  if(b.dataset.a==='again'){const n=await ask('ทำชุดนี้ใหม่','ได้กระดาษเปล่าใบใหม่พร้อมเฉลยเดิมที่ปิดไว้ ใบเก่ายังอยู่','สร้างใบใหม่',m.name.replace(/ \(รอบ \d+\)$/,'')+' (รอบ '+(+(/\(รอบ (\d+)\)$/.exec(m.name)?.[1]||1)+1)+')');if(n)create(n,m.key)}
+  if(b.dataset.a==='again'){const n=await ask('ทำชุดนี้ใหม่','ได้กระดาษเปล่าใบใหม่พร้อมเฉลยเดิมที่ปิดไว้ ใบเก่ายังอยู่','สร้างใบใหม่',m.name.replace(/ \(รอบ \d+\)$/,'')+' (รอบ '+(+(/\(รอบ (\d+)\)$/.exec(m.name)?.[1]||1)+1)+')');if(n)create(n,m.key,m.tbl)}
   if(b.dataset.a==='del'&&await ask('ลบ '+m.name,'รอยฝนและเฉลยของชุดนี้จะหายถาวร','ลบชุดนี้')){
     const s=sessions.get(m.id);if(s){s.gone=true;await s.pump}
     try{await store.del(m.id);sets.delete(m.id);sessions.delete(m.id);drawHome()}
@@ -408,27 +431,36 @@ $('shelf').onclick=async e=>{
 };
 
 /* ---------- open a set ---------- */
-const bubbles=(from,n)=>{const R=from&&mode==='real';let s='';for(let r=0;r<n;r++)for(let c=0;c<(from?choices(from+r):4);c++){const x=c*P+P/2,y=r*RH+RH/2;s+=`<ellipse cx="${x}" cy="${y}" rx="${R?19.5:19}" ry="${R?20.8:19}"/><text x="${x}" y="${y+(R?8.500:7.500)}">${'ABCD'[c]}</text>`}
+const bubbles=(from,n)=>{const R=from&&trueSize();let s='';for(let r=0;r<n;r++)for(let c=0;c<(from&&!R?choices(from+r):4);c++){const x=c*P+P/2,y=r*RH+RH/2;s+=`<ellipse cx="${x}" cy="${y}" rx="${R?19.5:19}" ry="${R?20.8:19}"/><text x="${x}" y="${y+(R?8.500:7.500)}">${'ABCD'[c]}</text>`}
   return`<svg viewBox="0 0 ${GW} ${n*RH}" preserveAspectRatio="none" fill="none" stroke="#cf3f63" stroke-width="${R?2.200:1.700}" font-size="${R?24:21}" font-weight="500" text-anchor="middle" aria-hidden="true">${s}</svg>`};
+function column(q,n){
+  const k=[...Array(n).keys()].map(j=>q+j),part=q=>PARTS.find(p=>p[1]===q);
+  return`<div class="block"><div class="nums">${k.map(q=>`<div id="q${q}"${part(q)?' class="new"':''}>${q}<small></small></div>`).join('')}</div><div class="strip" data-q="${q}" style="--n:${n}" role="img" aria-label="วงคำตอบข้อ ${q} ถึง ${q+n-1}">${bubbles(q,n)}</div><div class="tags">${k.map(q=>part(q)?`<div class="new">Part ${part(q)[0]}</div>`:'<div></div>').join('')}</div></div>`;
+}
 function buildSheet(s){
-  const real=mode==='real',cls=q=>PARTS.some(p=>p[1]===q)?' class="new"':'',pt=a=>real?PARTS.filter(p=>p[1]>a&&p[1]<=a+100).map(p=>`Part ${p[0]}: ${p[1]}–${p[2]}`).join('&ensp; '):`${a+1}–${a+100}`;
-  $('sheet').classList.toggle('real',real);
-  const sec=(t,a)=>`<div class="sec"><span>${t}</span><span>${pt(a)}</span></div><div class="blocks">${Array.from({length:10},(_,i)=>{const b=a/10+i,q=b*10+1;
-    return`<div class="block"><div class="nums">${Array.from({length:10},(_,j)=>`<div id="q${q+j}"${cls(q+j)}>${q+j}<small></small></div>`).join('')}</div><div class="strip" data-b="${b}" role="img" aria-label="วงคำตอบข้อ ${q} ถึง ${q+9}">${bubbles(q,10)}</div><div class="tags">${Array.from({length:10},(_,j)=>{const p=PARTS.find(p=>p[1]===q+j);return p?`<div class="new">Part ${p[0]}</div>`:'<div></div>'}).join('')}</div></div>`}).join('')}</div>`;
-  $('sheet').innerHTML=`<div class="formhead"><h2>กระดาษคำตอบ</h2><div>ชุดข้อสอบ<span id="fn"></span></div><div>วันที่สร้าง<span>${fmt(s.m.created)}</span></div></div>`+sec('Listening',0)+sec('Reading',100);
+  const real=trueSize(),port=mode==='port',n=port?25:10;
+  $('sheet').className='paper'+(real?' real '+mode:'');$('sheet').classList.toggle('nf',nof==='1');
+  const parts=(a,j)=>PARTS.filter(p=>p[1]>a&&p[1]<=a+100).map(p=>`Part ${p[0]}: ${p[1]}–${p[2]}`).join(j);
+  const sec=(t,a)=>`<section><div class="sec"><span>${t}</span><span>${mode==='land'?parts(a,'&ensp; '):`${a+1}–${a+100}`}</span></div>${port?`<p class="parts">${parts(a,'&ensp;')}</p>`:''}<div class="blocks">${Array.from({length:100/n},(_,i)=>column(a+i*n+1,n)).join('')}</div></section>`;
+  const how=[['ถูก','<circle cx="12" cy="12" r="9" fill="#33343c"/>'],['ผิด','<path d="M7 12l4 4 6-8"/>'],['ผิด','<path d="M7 7l10 10M17 7L7 17"/>'],['ผิด','<path d="M12 3a9 9 0 010 18z" fill="#33343c" stroke="none"/>'],['ผิด','<circle cx="12" cy="12" r="3" fill="#33343c"/>']]
+    .map(([t,d])=>`<span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#33343c" stroke-width="2"><circle cx="12" cy="12" r="9" stroke="#cf3f63" stroke-width="1.500"/>${d}</svg>${t}</span>`).join('');
+  $('sheet').innerHTML=`<div class="formhead"><h2>กระดาษคำตอบ</h2><div>ชุดข้อสอบ<span id="fn"></span></div><div>วันที่สร้าง<span>${fmt(s.m.created)}</span></div></div>${port?`<div class="how"><b>วิธีฝน</b>${how}</div>`:''}<div class="two">${sec('Listening',0)+sec('Reading',100)}</div>`;
   $('fn').textContent=s.m.name;
-  $('sheet').querySelectorAll('.strip').forEach(e=>{const f=s.f[e.dataset.b];e._f=f;e.append(f.cv)});
+  $('sheet').querySelectorAll('.strip').forEach(e=>{
+    const a=(e.dataset.q-1)/5;e._q=+e.dataset.q;e._fs=s.f.slice(a,a+n/5);e._h=n*RH;
+    e._fs.forEach((f,i)=>{f.cv.style.cssText=`top:${i*500/n}%;height:${500/n}%`;e.append(f.cv)});
+  });
   for(let q=1;q<=200;q++)flag(s,q);
 }
 function flag(s,q){const a=s.m.ans[q-1];$('q'+q).querySelector('small').textContent=a==='*'?'ฝนซ้ำ':a==='~'?'จางไป':'';$('q'+q).classList.toggle('warn',a==='*'||a==='~')}
 async function load(s){
   const c=await store.chunks(s.m.id);
-  for(let i=0;i<20;i++)await unpack(s.f[i],c['b'+i]);
+  for(let i=0;i<20;i++)await unpack(s.f.slice(i*2,i*2+2),c['b'+i]);
 }
 async function open(id,fresh){
   let s=sessions.get(id);
   if(!s||!(s.meta||s.dirty.size||s.pump)){
-    s={m:{...sets.get(id)},f:Array.from({length:20},(_,i)=>Object.assign(new Field(10),{b:i})),dirty:new Set(),meta:false,undo:[],redo:[],loaded:!!fresh};
+    s={m:{...sets.get(id)},f:Array.from({length:40},(_,i)=>new Field(5,i*5+1)),dirty:new Set(),meta:false,undo:[],redo:[],loaded:!!fresh};
     for(const[k,o]of sessions)if(!(o.meta||o.dirty.size||o.pump))sessions.delete(k);
     sessions.set(id,s);
   }
@@ -453,7 +485,7 @@ function flush(s){
     await null;
     try{
       while(!s.gone&&(s.meta||s.dirty.size)){
-        for(const i of[...s.dirty]){s.dirty.delete(i);s.meta=true;try{await store.chunk(s.m.id,i,await pack(s.f[i]))}catch(e){s.dirty.add(i);throw e}}
+        for(const i of[...s.dirty]){s.dirty.delete(i);s.meta=true;try{await store.chunk(s.m.id,i,await pack(s.f.slice(i*2,i*2+2)))}catch(e){s.dirty.add(i);throw e}}
         s.meta=false;try{await store.put({...s.m})}catch(e){s.meta=true;throw e}
       }
       if(cur===s)status(store.cloud?'บันทึกแล้ว':'บันทึกในเครื่องนี้');
@@ -471,10 +503,10 @@ const pts=new Map();let stroke=null,pan=null,fling=0;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 function hideTips(){$('loupe').hidden=true;$('rub').hidden=true}
 // css px per cell across and down
-const cell=el=>{const r=el.getBoundingClientRect();return{r,x:r.width/GW,y:r.height/el._f.h}};
+const cell=el=>{const r=el.getBoundingClientRect();return{r,x:r.width/GW,y:r.height/el._h}};
 const at=(el,e)=>{const c=cell(el);return[(e.clientX-c.r.left)/c.x,(e.clientY-c.r.top)/c.y]};
 // tip radii in cells. Large sheet: fixed in cells. True size: fixed in millimetres, like a real pencil and rubber
-const isReal=el=>mode==='real'&&el._f.b!=null;
+const isReal=el=>trueSize()&&!!el._q;
 function tip(el,tool,pr,wide=1){
   if(!isReal(el)){const v=tool==='eraser'?ER:(2.7+pr*1.3)*wide;return[v,v]}
   const c=cell(el),v=(tool==='eraser'?EMM:(PMM*.8+PMM*.4*pr)*wide)*mm;return[v/c.x,v/c.y];
@@ -485,14 +517,24 @@ function flat(e){
   const a=e.altitudeAngle??Math.PI/2-Math.min(1.4,Math.hypot(e.tiltX||0,e.tiltY||0)*Math.PI/180);
   return 1+1.4*clamp((1.05-a)/.6);
 }
-function keep(st,y,R){for(let r=Math.max(0,Math.floor((y-R)/RH));r<=Math.min(st.f.rows-1,Math.floor((y+R)/RH));r++)if(!st.was.has(r))st.was.set(r,st.f.row(r))}
+// the part of a stroke that reaches each field of the column; f sits at oy
 function draw(st,e){
-  const[x,y]=at(st.el,e),f=st.f,pen=e.pointerType==='pen',pr=pen?clamp(e.pressure*1.25,.08):.55,w=flat(e);
+  const[x,y]=at(st.el,e),pen=e.pointerType==='pen',pr=pen?clamp(e.pressure*1.25,.08):.55,w=flat(e);
   const[rx,ry]=tip(st.el,st.tool,pr,w),R=Math.ceil(Math.max(rx,ry))+(st.tool==='eraser'?12:3);
-  const lo=Math.min(y,st.y),hi=Math.max(y,st.y);for(let k=lo;k<hi+RH;k+=RH)keep(st,Math.min(k,hi),R);
-  if(st.tool==='pencil')f.pencil(st.x,st.y,x,y,pr,rx,ry,1/(1+.45*(w-1)));
-  else{const l=f.erase(st.x,st.y,x,y,pr,rx,ry);if(!l&&Math.hypot((x-st.x)/rx,(y-st.y)/ry)<.027)return;st.lift+=l;if(st.lift>9){st.lift=0;crumb(st.el,e)}}
-  f.render(Math.min(x,st.x)-R,lo-R,Math.max(x,st.x)+R,hi+R);
+  if(st.tool==='eraser'&&Math.hypot((x-st.x)/rx,(y-st.y)/ry)<.027)return;
+  const lo=Math.min(y,st.y)-R,hi=Math.max(y,st.y)+R,X0=Math.min(x,st.x)-R,X1=Math.max(x,st.x)+R;let oy=0;
+  for(const f of st.el._fs){
+    const a=lo-oy,b=hi-oy;
+    if(b>0&&a<f.h){
+      let was=st.was.get(f);if(!was)st.was.set(f,was=new Map());
+      for(let r=Math.max(0,Math.floor(a/RH));r<=Math.min(f.rows-1,Math.floor(b/RH));r++)if(!was.has(r))was.set(r,f.row(r));
+      if(st.tool==='pencil')f.pencil(st.x,st.y-oy,x,y-oy,pr,rx,ry,1/(1+.45*(w-1)));
+      else st.lift+=f.erase(st.x,st.y-oy,x,y-oy,pr,rx,ry);
+      f.render(X0,a,X1,b);
+    }
+    oy+=f.h;
+  }
+  if(st.lift>9){st.lift=0;crumb(st.el,e)}
   st.x=x;st.y=y;
 }
 function crumb(el,e){
@@ -502,27 +544,29 @@ function crumb(el,e){
   c.onanimationend=()=>c.remove();el.append(c);
 }
 function tips(el,e){
-  if(el._f.b!=null&&cur?.m.sent)return hideTips();
+  if(el._q&&cur?.m.sent)return hideTips();
   const k=cell(el);
   if(tool==='eraser'){const w=tip(el,tool,.5)[0]*2*k.x;$('rub').hidden=false;Object.assign($('rub').style,{width:w+'px',height:w+'px',transform:`translate(${e.clientX-w/2}px,${e.clientY-w/2}px)`})}else $('rub').hidden=true;
   const L=$('loupe');if(e.pointerType!=='touch'||!stroke){L.hidden=true;return}
   // a finger hides the bubble, so show it enlarged above the finger
-  const[x,y]=at(el,e),c=L.getContext('2d'),z=264/76,asp=k.y/k.x,f=el._f,T=tip(el,tool,.55);c.fillStyle='#fffefd';c.fillRect(0,0,264,264);
+  const[x,y]=at(el,e),c=L.getContext('2d'),z=264/76,asp=k.y/k.x,T=tip(el,tool,.55);c.fillStyle='#fffefd';c.fillRect(0,0,264,264);
   c.save();c.scale(z,z*asp);c.translate(38-x,38/asp-y);c.strokeStyle='#cf3f63';c.fillStyle='#d8607d';c.lineWidth=1.7;c.font='500 21px "IBM Plex Sans Thai",sans-serif';c.textAlign='center';
-  for(let r=Math.max(0,Math.floor((y-60)/RH));r<Math.min(f.rows,(y+60)/RH);r++)for(let k=0;k<(f.b==null?4:choices(f.b*10+r+1));k++){const X=k*P+30,Y=r*RH+28;c.beginPath();c.arc(X,Y,19.5,0,7);c.stroke();c.fillText('ABCD'[k],X,Y+7.5)}
-  c.drawImage(f.cv,0,0,GW,f.h);c.restore();
+  for(let r=Math.max(0,Math.floor((y-60)/RH));r<Math.min(el._h/RH,(y+60)/RH);r++)for(let k=0;k<(el._q&&!trueSize()?choices(el._q+r):4);k++){const X=k*P+30,Y=r*RH+28;c.beginPath();c.arc(X,Y,19.5,0,7);c.stroke();c.fillText('ABCD'[k],X,Y+7.5)}
+  let oy=0;for(const f of el._fs){if(oy<y+60&&oy+f.h>y-60)c.drawImage(f.cv,0,oy,GW,f.h);oy+=f.h}c.restore();
   c.strokeStyle='#32101b';c.lineWidth=2;c.beginPath();c.arc(132,132,T[0]*z,0,7);c.stroke();
   const top=e.clientY-190<4?e.clientY+60:e.clientY-190;
   L.hidden=false;L.style.transform=`translate(${clamp(e.clientX-66,4,innerWidth-136)}px,${top}px)`;
 }
-function cancel(){if(!stroke)return;for(const[r,v]of stroke.was)stroke.f.put(r,v);stroke.f.render();stroke=null;hideTips()}
+const undoTo=was=>{const now=new Map();for(const[f,rows]of was){const o=new Map();for(const[r,v]of rows){o.set(r,f.row(r));f.put(r,v)}f.render();now.set(f,o)}return now};
+function cancel(){if(!stroke)return;undoTo(stroke.was);stroke=null;hideTips()}
 function finish(){
   const st=stroke;stroke=null;$('loupe').hidden=true;if(!st)return;
-  if(st.s){st.s.undo.push({f:st.f,was:st.was});if(st.s.undo.length>40)st.s.undo.shift();st.s.redo=[];changed(st.s,st.f,st.was.keys())}else padRead();
+  if(st.s){st.s.undo.push(st.was);if(st.s.undo.length>40)st.s.undo.shift();st.s.redo=[];changed(st.s,st.was)}else padRead();
 }
-function changed(s,f,rows){
-  const a=[...s.m.ans];for(const r of rows){const q=f.b*10+r+1;a[q-1]=read(f,r,choices(q));s.m.ans=a.join('');if(cur===s)flag(s,q)}
-  s.dirty.add(f.b);touch(s);tally();
+function changed(s,was){
+  const a=[...s.m.ans],q=[];
+  for(const[f,rows]of was){for(const r of rows.keys()){a[f.q0+r-1]=read(f,r,4);q.push(f.q0+r)}s.dirty.add((f.q0-1)/10|0)}
+  s.m.ans=a.join('');if(cur===s)q.forEach(q=>flag(s,q));touch(s);tally();
 }
 /* Fingers and palms. A touch that is down at the same time as the pencil, or is as broad as a palm, is dead:
    it neither draws nor scrolls until it is lifted. */
@@ -544,9 +588,9 @@ function down(e){
     if(dead)return;
     if(live().length>1||(sheet&&(nof==='1'||cur?.m.sent))){if(stroke?.type==='touch')cancel();if(!stroke)startPan();return}
   }
-  if(!el||stroke||(el._f.b!=null&&(!cur?.loaded||cur.m.sent)))return;
+  if(!el||stroke||(el._q&&(!cur?.loaded||cur.m.sent)))return;
   e.preventDefault();el.setPointerCapture(e.pointerId);
-  const[x,y]=at(el,e);stroke={el,f:el._f,s:el._f.b!=null?cur:null,x,y,tool,id:e.pointerId,type,was:new Map(),lift:0};
+  const[x,y]=at(el,e);stroke={el,s:el._q?cur:null,x,y,tool,id:e.pointerId,type,was:new Map(),lift:0};
   draw(stroke,e);tips(el,e);
 }
 function move(e){
@@ -588,8 +632,7 @@ $('pencil').onclick=$('padp').onclick=()=>setTool('pencil');
 $('eraser').onclick=$('pade').onclick=()=>setTool('eraser');
 function step(a,b){
   const s=cur;if(!s||stroke||s.m.sent)return;const u=s[a].pop();if(!u)return;
-  const now=new Map();for(const[r,v]of u.was){now.set(r,u.f.row(r));u.f.put(r,v)}
-  u.f.render();s[b].push({f:u.f,was:now});changed(s,u.f,now.keys());
+  s[b].push(undoTo(u));changed(s,u);
 }
 $('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');
 addEventListener('keydown',e=>{
@@ -603,9 +646,9 @@ function resize(n){
   const p=$('pane'),top=p.getBoundingClientRect().top;let q=null;
   if(cur)for(let i=1;i<=200;i++){if($('q'+i).getBoundingClientRect().bottom>top+4){q=i;break}}
   const was=q&&$('q'+q).getBoundingClientRect().top;
-  size=clamp(n,24,56);const real=mode==='real',st=$('sheet').style;
+  size=clamp(n,24,56);const G=GEO[mode],real=!!G,st=$('sheet').style;
   document.documentElement.style.setProperty('--mm',mm+'px');
-  st.setProperty('--cx',real?mm*15.4/GW+'px':size/40+'px');st.setProperty('--cy',real?mm*4.5/RH+'px':size/40+'px');
+  st.setProperty('--cx',real?mm*G[1]/GW+'px':size/40+'px');st.setProperty('--cy',real?mm*G[2]/RH+'px':size/40+'px');if(real)st.setProperty('--num',mm*G[0]+'px');
   $('minus').hidden=$('plus').hidden=real;$('minus').disabled=size<=24;$('plus').disabled=size>=56;
   if(q&&p.scrollTop)p.scrollTop+=$('q'+q).getBoundingClientRect().top-was;
   try{localStorage.setItem('size',size)}catch{}
@@ -613,8 +656,8 @@ function resize(n){
 $('minus').onclick=()=>resize(size-4);$('plus').onclick=()=>resize(size+4);
 function setMode(m){mode=m;put('mode',m);if(cur){buildSheet(cur);show();$('pane').scrollTo(0,0)}}
 function setMM(v){mm=clamp(v,3,8);put('mm',mm);$('cr').value=mm;resize(size)}
-$('sizes').onclick=()=>{$('mreal').checked=mode==='real';$('mbig').checked=mode!=='real';$('nof').checked=nof==='1';$('calbox').hidden=mode!=='real';$('cr').value=mm;$('cal').showModal()};
-$('mreal').onchange=$('mbig').onchange=e=>{setMode(e.target.value);$('calbox').hidden=mode!=='real'};
+$('sizes').onclick=()=>{for(const k of['port','land','big'])$('m'+k).checked=mode===k;$('nof').checked=nof==='1';$('calbox').hidden=!trueSize();$('cr').value=mm;$('cal').showModal()};
+$('mport').onchange=$('mland').onchange=$('mbig').onchange=e=>{setMode(e.target.value);$('calbox').hidden=!trueSize()};
 $('nof').onchange=e=>setFinger(e.target.checked?'1':'0');
 $('cr').oninput=e=>setMM(+e.target.value);$('cm').onclick=()=>setMM(mm-.01);$('cp').onclick=()=>setMM(mm+.01);$('c0').onclick=()=>setMM(MM0);
 function tally(){
@@ -638,7 +681,7 @@ function show(){
   if(tab!=='key')seen=new Set();if(tab!=='sheet')$('handed').hidden=true;
   for(const t of['sheet','key','result'])$(t).hidden=t!==tab;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
-  $('tools').hidden=tab!=='sheet';$('jump').hidden=tab==='result'||(tab==='sheet'&&mode==='real');hideTips();
+  $('tools').hidden=tab!=='sheet';$('jump').hidden=tab==='result'||(tab==='sheet'&&trueSize());hideTips();
   if(tab==='sheet'){resize(size);setTool(tool);tally()}
   if(tab==='key')drawKey();
   if(tab==='result')drawResult();
@@ -683,6 +726,54 @@ $('key').addEventListener('click',async e=>{
 });
 
 /* ---------- result ---------- */
+/* ---------- TOEIC-style score ----------
+   Reference ranges printed by IIBC, which runs the test in Japan, for its mock test (u-trial, March 2023).
+   Each row: correct from, to, Listening low, high, Reading low, high. */
+const IIBC=[[96,100,475,495,460,495],[91,95,435,495,425,490],[86,90,405,470,400,465],[81,85,370,450,375,440],[76,80,345,420,340,415],[71,75,320,390,310,390],[66,70,290,360,285,370],[61,65,265,335,255,340],[56,60,240,310,230,310],[51,55,215,280,200,275],[46,50,190,255,170,245],[41,45,160,230,140,215],[36,40,130,205,115,180],[31,35,105,175,95,150],[26,30,85,145,75,120],[21,25,60,115,60,95],[16,20,30,90,45,75],[11,15,5,70,30,55],[6,10,5,60,10,40],[1,5,5,50,5,30],[0,0,5,35,5,15]];
+// c = 2 for Listening, 4 for Reading. Range from the table; the single figure runs smoothly between the middles of the rows
+function scale(tbl,raw,c){
+  const w=tbl.find(t=>raw>=t[0]&&raw<=t[1]);if(!w)return null;
+  const lo=w[c],hi=w[c+1];if(lo===hi)return{lo,hi,v:lo};
+  const pt=tbl.filter(t=>t[1]>0).map(t=>[(t[0]+t[1])/2,(t[c]+t[c+1])/2]).sort((a,b)=>a[0]-b[0]);
+  if(pt[0][0]>0)pt.unshift([0,5]);if(pt.at(-1)[0]<100)pt.push([100,495]);
+  const i=Math.max(1,pt.findIndex(p=>p[0]>=raw)),[x0,y0]=pt[i-1],[x1,y1]=pt[i];
+  return{lo,hi,v:clamp(Math.round((y0+(y1-y0)*(raw-x0)/(x1-x0))/5)*5,lo,hi)};
+}
+// null for a section whose key is not complete: part of a section cannot be converted
+function toeic(m){
+  const tbl=m.tbl||IIBC,one=(a,c)=>{const g=grade(m,a,a+99);return g.n===100?scale(tbl,g.ok,c):null};
+  const L=one(1,2),R=one(101,4);
+  return{L,R,all:L&&R?{lo:L.lo+R.lo,hi:L.hi+R.hi,v:L.v+R.v}:null};
+}
+const span=x=>x.lo===x.hi?'':`ช่วง ${x.lo}–${x.hi}`;
+/* A book's own table, one row a line: "96-100 475-495 460-495", "96-100 485 480" or "100 495 495" */
+function parseTable(text){
+  const rows=[];let bad=0;
+  for(const line of text.split(/\n/)){
+    if(!/\d/.test(line))continue;
+    const n=line.replace(/[–—~]/g,'-').match(/\d+\s*-\s*\d+|\d+/g).map(x=>x.split('-').map(Number));
+    if(n.length!==3){bad++;continue}
+    const[a,l,r]=n.map(v=>v.length>1?[Math.min(...v),Math.max(...v)]:[v[0],v[0]]);
+    if(a[1]>100||[...l,...r].some(v=>v<5||v>495)){bad++;continue}
+    rows.push([...a,...l,...r]);
+  }
+  const miss=[];for(let i=1;i<=100;i++)if(rows.filter(t=>i>=t[0]&&i<=t[1]).length!==1)miss.push(i);
+  if(!rows.some(t=>t[0]===0))rows.push([0,0,5,5,5,5]);
+  return{rows,bad,miss};
+}
+const okTable=t=>Array.isArray(t)&&t.length<=101&&t.every(w=>Array.isArray(w)&&w.length===6&&w.every(Number.isInteger)&&w[0]>=0&&w[0]<=w[1]&&w[1]<=100&&w[2]>=5&&w[2]<=w[3]&&w[3]<=495&&w[4]>=5&&w[4]<=w[5]&&w[5]<=495);
+const tableText=t=>t.map(w=>[0,2,4].map(i=>w[i]===w[i+1]?w[i]:w[i]+'-'+w[i+1]).join('  ')).join('\n');
+function scorePanel(m){
+  const t=toeic(m),part=(n,x,a)=>`<div><span class="small">${n}</span><b>${x?x.v:'–'}</b><span class="small">${x?span(x):`ต้องมีเฉลยครบ 100 ข้อ ยังขาด ${100-grade(m,a,a+99).n} ข้อ`}</span></div>`;
+  return`<section class="panel"><h2>คะแนน TOEIC โดยประมาณ</h2>${t.all?`<p><span class="big">${t.all.v}</span> จาก 990 <span class="small">${span(t.all)}</span></p>`:'<p>ยังรวมคะแนนไม่ได้ เพราะเฉลยไม่ครบ</p>'}<div class="ests">${part('Listening',t.L,1)+part('Reading',t.R,101)}</div>
+  <p class="small">${m.tbl?'คำนวณจากตารางที่ใส่ไว้ในชุดนี้':'คำนวณจากช่วงคะแนนอ้างอิงของ IIBC ผู้จัดสอบในญี่ปุ่น'} ไม่ใช่คะแนนทางการ เพราะ ETS ปรับเกณฑ์แปลงคะแนนในข้อสอบแต่ละชุด</p>
+  <details id="tb"><summary>${m.tbl?'แก้ตารางแปลงคะแนนของชุดนี้':'หนังสือมีตารางแปลงคะแนนเอง'}</summary><p class="small">วางทีละบรรทัด: จำนวนข้อที่ถูก คะแนน Listening คะแนน Reading</p><textarea id="ttext" rows="6" spellcheck="false" aria-label="ตารางแปลงคะแนน" placeholder="96-100  475-495  460-495&#10;91-95  435-495  425-490"></textarea><p id="tmsg" class="small" role="status"></p><div class="row"><button id="tsave" class="main" disabled>ใช้ตารางนี้</button>${m.tbl?'<button id="tdrop">กลับไปใช้ตารางของ IIBC</button>':''}</div></details></section>`;
+}
+function readTable(){
+  const t=parseTable($('ttext').value),ok=t.rows.length>1&&!t.bad&&!t.miss.length;$('tsave').disabled=!ok;
+  $('tmsg').textContent=!$('ttext').value.trim()?'':ok?'ตารางครบ 1–100 ข้อ':t.bad?`มี ${t.bad} บรรทัดที่อ่านไม่ได้ ต้องมี 3 ช่องต่อบรรทัด และคะแนนอยู่ระหว่าง 5–495`:`ยังขาดหรือซ้ำที่จำนวน ${t.miss.slice(0,5).join(', ')}${t.miss.length>5?' และอื่น ๆ':''} ข้อ`;
+  return ok?t.rows:null;
+}
 function drawResult(){
   const m=cur.m,g=grade(m);
   if(g.n&&sealed(m)){
@@ -693,21 +784,26 @@ function drawResult(){
   const kind=q=>{const k=m.key[q-1],a=m.ans[q-1];return k==='-'?null:a===k?'ok':a==='-'||a==='~'?'none':'no'};
   const list=Array.from({length:200},(_,i)=>i+1).filter(q=>kind(q)&&(filter==='all'||kind(q)===filter));
   const say={'-':'ว่าง','~':'จาง','*':'ซ้ำ'};
-  $('result').innerHTML=`<section class="panel"><p><span class="big">${g.ok}</span> จาก ${g.n} ข้อที่มีเฉลย</p><p>Listening ${L.ok}/${L.n} · Reading ${R.ok}/${R.n}</p><p class="small">ผิด ${g.no} ข้อ${dbl?` (ฝนซ้ำ ${dbl})`:''} · ไม่ได้ตอบหรือจางเกินอ่าน ${g.none} ข้อ</p>
+  $('result').innerHTML=scorePanel(m)+`<section class="panel"><h2>จำนวนข้อที่ถูก</h2><p><span class="mid">${g.ok}</span> จาก ${g.n} ข้อที่มีเฉลย</p><p>Listening ${L.ok}/${L.n} · Reading ${R.ok}/${R.n}</p><p class="small">ผิด ${g.no} ข้อ${dbl?` (ฝนซ้ำ ${dbl})`:''} · ไม่ได้ตอบหรือจางเกินอ่าน ${g.none} ข้อ</p>
   <div class="bars">${PARTS.map(p=>{const r=grade(m,p[1],p[2]);return r.n?`<div><span>Part ${p[0]}</span><i style="--w:${r.ok/r.n*100}%"></i><span>${r.ok}/${r.n}</span></div>`:''}).join('')}</div></section>
   <div class="row" style="margin-bottom:12px">${[['all','ทั้งหมด'],['no','ผิด'],['none','ไม่ได้ตอบ']].map(([k,t])=>`<button data-f="${k}" ${filter===k?'class="main"':''} aria-pressed="${filter===k}">${t}</button>`).join('')}</div>
   <div class="res">${list.map(q=>{const a=m.ans[q-1],k=kind(q);return`<button class="${k}" data-q="${q}"><span>${q}</span><b>${k==='ok'?'✓':'✗'}</b><span style="grid-column:1/-1">${say[a]||a}${k==='ok'?'':' → '+m.key[q-1]}</span></button>`}).join('')||'<p>ไม่มีข้อในกลุ่มนี้</p>'}</div>`;
+  if(m.tbl)$('ttext').value=tableText(m.tbl);
 }
+$('result').addEventListener('input',e=>{if(e.target.id==='ttext')readTable()});
 async function send(){
   const s=cur,left=200-done(s.m.ans);
   if(!await ask('ส่งตรวจเลยไหม',(left?`ยังมี ${left} ข้อที่ว่างหรืออ่านไม่ได้ `:'')+'ส่งแล้วจะเห็นเฉลยและแก้รอยฝนในใบนี้ไม่ได้อีก','ส่งตรวจ')||cur!==s)return;
   s.m.sent=Date.now();s.meta=true;s.undo=[];s.redo=[];touch(s);show();$('pane').scrollTop=0;
 }
-$('result').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go==='send')return send();if(b.dataset.go){tab=b.dataset.go;show()}if(b.dataset.f){filter=b.dataset.f;drawResult()}if(b.dataset.q)goto(+b.dataset.q)};
+$('result').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go==='send')return send();
+  if(b.id==='tsave'){const t=readTable();if(t){cur.m.tbl=t;cur.meta=true;touch(cur);drawResult()}return}
+  if(b.id==='tdrop'){delete cur.m.tbl;cur.meta=true;touch(cur);drawResult();return}
+  if(b.dataset.go){tab=b.dataset.go;show()}if(b.dataset.f){filter=b.dataset.f;drawResult()}if(b.dataset.q)goto(+b.dataset.q)};
 
 /* ---------- practice pad ---------- */
 const pad=new Field(1);$('pad').innerHTML=`<div class="strip" style="--n:1;width:calc(var(--cx)*240)" role="img" aria-label="แถวทดลองฝน">${bubbles(0,1)}</div>`;
-{const e=$('pad').firstChild;e._f=pad;e.append(pad.cv)}
+{const e=$('pad').firstChild;e._fs=[pad];e._h=RH;e.append(pad.cv)}
 function padRead(){const a=read(pad,0,4);$('padr').textContent=a==='*'?'ฝนมากกว่าหนึ่งวง':a==='~'?'ยังจางเกินกว่าจะอ่านได้':a==='-'?'ยังไม่มีคำตอบ':'อ่านได้เป็นข้อ '+a}
 
 /* ---------- backup file ---------- */
@@ -725,7 +821,7 @@ async function restore(o){
     const a=x?.m,g=x?.g||{};
     if(!a||!/^[\w-]{6,60}$/.test(a.id)||typeof a.name!=='string'||!/^[A-D*~-]{200}$/.test(a.ans)||!/^[A-D-]{200}$/.test(a.key)||!(a.updated>0)||!(a.created>0)){skip++;continue}
     if(sets.get(a.id)?.updated>=a.updated){skip++;continue}
-    const m={id:a.id,name:a.name.slice(0,80),created:+a.created,updated:+a.updated,ans:a.ans,key:a.key,...(a.sent>0?{sent:+a.sent}:{})};
+    const m={id:a.id,name:a.name.slice(0,80),created:+a.created,updated:+a.updated,ans:a.ans,key:a.key,...(a.sent>0?{sent:+a.sent}:{}),...(okTable(a.tbl)?{tbl:a.tbl}:{})};
     const ok=[];for(let i=0;i<20;i++){const z=g['b'+i];if(z==null){ok.push('');continue}if(typeof z!=='string'||z.length>250000||!/^[zr][A-Za-z0-9+/=]+$/.test(z))break;ok.push(z)}
     if(ok.length<20){skip++;continue}
     for(let i=0;i<20;i++)if(ok[i]||sets.has(m.id))await store.chunk(m.id,i,ok[i]);
@@ -787,7 +883,7 @@ async function boot(state){
 }
 $('ver').textContent='รุ่น '+VER;
 function tell(t,b){$('upd').hidden=false;$('upd').innerHTML=`<span class="grow">${t}</span><button id="updb">${b}</button>`}
-const NEWS='กระดาษคำตอบมีขนาดจริงแล้ว เปลี่ยนกลับเป็นแบบใหญ่ได้ที่ปุ่มขนาด';
+const NEWS='มีกระดาษแนวตั้งแบบไทย และคะแนนประมาณแบบ TOEIC หลังส่งตรวจ';
 if(OWN){
   try{const was=+localStorage.getItem('ver');if(was!==VER&&(was||localStorage.getItem('size')))tell(`อัปเดตเป็นรุ่น ${VER} แล้ว ${NEWS}`,'รับทราบ');localStorage.setItem('ver',VER)}catch{}
   const sw=navigator.serviceWorker;let fresh=false;
@@ -809,9 +905,9 @@ setFinger(nof,false);resize(size);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({id:cur?.m.id,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__t={backup,restore,Field,read,pack,unpack,parseKey,get cur(){return cur}};
+window.__t={scale,IIBC,toeic,parseTable,backup,restore,Field,read,pack,unpack,parseKey,get cur(){return cur}};
 }
 </script>
 </body>
 </html>
-<!--build 670f8d6052-->
+<!--build f59b78d262-->
